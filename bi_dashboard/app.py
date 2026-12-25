@@ -69,6 +69,10 @@ st.markdown(
             from {{ opacity: 0; transform: translateY(7px); }}
             to {{ opacity: 1; transform: translateY(0); }}
         }}
+        @keyframes rbChartFade {{
+            from {{ opacity: 0; }}
+            to {{ opacity: 1; }}
+        }}
         @keyframes rbTagPop {{
             from {{ opacity: 0; transform: scale(0.92); }}
             to {{ opacity: 1; transform: scale(1); }}
@@ -106,11 +110,24 @@ st.markdown(
         [data-testid="stAppViewContainer"] {{
             background: {SURFACE};
             color: {INK};
+            scrollbar-gutter: stable;
         }}
+        section[data-testid="stMain"],
+        section.main {{
+            scrollbar-gutter: stable;
+            width: 100% !important;
+        }}
+        [data-testid="stMainBlockContainer"],
         .main .block-container {{
-            padding-top: 1.65rem;
-            padding-bottom: 3rem;
-            max-width: 1400px;
+            width: 100% !important;
+            max-width: 1400px !important;
+            padding-top: 1.65rem !important;
+            padding-bottom: 3rem !important;
+            box-sizing: border-box !important;
+        }}
+        div[data-testid="stTabs"],
+        div[data-testid="stTabs"] [role="tabpanel"] {{
+            width: 100% !important;
         }}
         section[data-testid="stSidebar"] {{
             background: {SURFACE_MUTED} !important;
@@ -509,15 +526,23 @@ st.markdown(
             background: {SURFACE};
             border: 1px solid {BORDER};
             border-radius: 14px;
-            padding: 0.65rem 0.9rem 0.35rem 0.9rem;
+            padding: 0.45rem 0 0.2rem 0;
             box-sizing: border-box;
             overflow: hidden;
-            animation: rbFadeUp 300ms var(--rb-ease-enter) both;
-            transition: border-color var(--rb-dur-std) var(--rb-ease-std), transform var(--rb-dur-std) var(--rb-ease-std), box-shadow var(--rb-dur-std) var(--rb-ease-std);
+            animation: rbChartFade 220ms var(--rb-ease-enter) both;
+            transition: border-color var(--rb-dur-std) var(--rb-ease-std), box-shadow var(--rb-dur-std) var(--rb-ease-std);
+        }}
+        div[data-testid="stPlotlyChart"] > div,
+        div[data-testid="stPlotlyChart"] .js-plotly-plot,
+        div[data-testid="stPlotlyChart"] .plot-container,
+        div[data-testid="stPlotlyChart"] .svg-container {{
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
         }}
         div[data-testid="stPlotlyChart"]:hover {{
             border-color: {BORDER_STRONG};
-            transform: translateY(-1px);
             box-shadow: 0 6px 18px -10px rgba(47, 87, 64, 0.14);
         }}
 
@@ -608,7 +633,7 @@ def _apply_chart_layout(fig: go.Figure, height: int = 330, legend_top: bool = Tr
     is_scatter = any(t.type == "scatter" for t in fig.data)
     fig.update_layout(
         height=height,
-        margin=dict(l=12, r=18, t=38, b=32 if is_pie else 18),
+        margin=dict(l=18, r=22, t=38, b=32 if is_pie else 20),
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         dragmode=False,
