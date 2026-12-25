@@ -72,6 +72,11 @@ Streamlit Web BI (app.py)      Power BI Desktop (Star Schema)
 
 > Toàn bộ 5 bộ sơ đồ BPMN (CRM, Bán hàng, Kho nhập/xuất FEFO, Mua hàng, Kế toán) ở định dạng `.svg`/`.png` và file nguồn `.bpmn` nằm trong thư mục [`bpmn/`](bpmn/).
 
+### Slide Thuyết trình Cuối kỳ (12 Slide HTML · 16:9) & Hướng dẫn Nhóm 10
+- **Bộ slide trình chiếu:** [`slides/index.html`](slides/index.html) (thiết kế chuẩn 1920×1080, nhúng sẵn BPMN SVG & ảnh chụp Odoo/BI, hỗ trợ click phóng to khi Q&A, phím `N` xem ghi chú thuyết trình 10 phút, phím `E` sửa chữ trực tiếp).
+  - *Cách xem:* Tải/clone repo rồi mở trực tiếp `slides/index.html` bằng Chrome/Edge (hoặc bật **GitHub Pages** tại `Settings → Pages → Branch: main / root` để mở link `https://khzuyy.github.io/rungbeauty-erp-odoo-bi/slides/`).
+- **Hướng dẫn thuyết trình, Demo & Q&A cho cả nhóm:** [`docs/HUONG_DAN_THUYET_TRINH_NHOM10.md`](docs/HUONG_DAN_THUYET_TRINH_NHOM10.md) — gồm bảng phân công 10 phút từng thành viên, checklist mã chứng từ/số liệu cần nắm, kịch bản Demo 3 chặng và 12 câu hỏi phản biện dự kiến.
+
 ---
 
 ## 4. Các phân hệ chính
@@ -136,7 +141,11 @@ rungbeauty-erp-odoo-bi/
 ├── bpmn/                          # 5 bộ sơ đồ BPMN 2.0 (.svg / .png)
 │   └── source/                    # File nguồn .bpmn sạch
 ├── ai_agent/                      # System prompt & Knowledge base LiveChat AI
+├── slides/                        # Bộ 12 slide báo cáo cuối kỳ (HTML 16:9)
+│   ├── index.html                 # File trình chiếu chính (click zoom, notes N, edit E)
+│   └── assets/                    # Logo, 5 BPMN SVG & 14 ảnh chụp đã chọn lọc
 └── docs/
+    ├── HUONG_DAN_THUYET_TRINH_NHOM10.md  # Phân công 10p, checklist, kịch bản Demo & Q&A
     └── images/                    # Logo & ảnh chụp màn hình minh họa
 ```
 
@@ -157,4 +166,4 @@ rungbeauty-erp-odoo-bi/
 ## Lưu ý về dữ liệu & mục đích sử dụng
 
 - **Academic Project — Educational Purpose**: Dự án được thực hiện phục vụ học phần **Hoạch định Nguồn lực Doanh nghiệp (IS336)** tại Trường Đại học Công nghệ Thông tin (UIT).
-- Toàn bộ khóa API, thông tin môi trường `.env` và ảnh chụp chứa danh sách tài khoản người dùng đã được loại bỏ khỏi repository. Dữ liệu trong `bi_dashboard/data/` là dữ liệu mô phỏng học tập phục vụ mục đích trình diễn BI/ML.
+- Toàn bộ khóa API, thông tin môi trường `.env` và ảnh chụp nhạy cảm đã được loại bỏ khỏi repository; email đăng nhập cá nhân trên ảnh phân quyền RBAC trong `slides/assets/4_2_1_users_roles.png` cũng đã được làm mờ trước khi công khai. Dữ liệu trong `bi_dashboard/data/` là dữ liệu mô phỏng học tập phục vụ mục đích trình diễn BI/ML.

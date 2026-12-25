@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="725" viewBox="0 0 1600 725">
+<defs>
+        <marker id="seqArrow" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+        </marker>
+        <marker id="msgArrow" viewBox="0 0 12 12" refX="11" refY="6"
+                markerWidth="8.5" markerHeight="8.5" orient="auto">
+          <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+        </marker>
+        <marker id="msgStart" viewBox="0 0 10 10" refX="5" refY="5"
+                markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <circle cx="5" cy="5" r="3.4" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+        </marker>
+        <marker id="dataArrow" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#334155" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <filter id="softShadow" x="-10%" y="-10%" width="120%" height="125%">
+          <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0f172a" flood-opacity="0.06"/>
+        </filter>
+        </defs>
+<g id="bg">
+<rect x="0" y="0" width="1600" height="725" fill="#ffffff"/>
+</g>
+<g id="pools">
+<rect x="36" y="78" width="370" height="38" rx="2" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>
+<rect x="36" y="142" width="1528" height="456" fill="none" stroke="#0f172a" stroke-width="2.0"/>
+<rect x="420" y="626" width="370" height="38" rx="2" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>
+</g>
+<g id="lanes">
+<rect x="36" y="142" width="1528" height="148" fill="#f8fbff" stroke="#334155" stroke-width="1.2"/>
+<rect x="36" y="142" width="46" height="148" fill="#dbeafe" stroke="#334155" stroke-width="1.2"/>
+<rect x="36" y="290" width="1528" height="158" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+<rect x="36" y="290" width="46" height="158" fill="#f1f5f9" stroke="#334155" stroke-width="1.2"/>
+<rect x="36" y="448" width="1528" height="150" fill="#f8fafc" stroke="#334155" stroke-width="1.2"/>
+<rect x="36" y="448" width="46" height="150" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>
+</g>
+<g id="flows">
+<polyline points="134.0,116.0 134.0,205.0" fill="none" stroke="#334155" stroke-width="1.45" stroke-dasharray="6,4" marker-start="url(#msgStart)" marker-end="url(#msgArrow)"/>
+<polyline points="153.0,224.0 203.0,224.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="274.0,252.0 274.0,335.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<line x1="203.0" y1="363.0" x2="165.0" y2="363.0" stroke="#475569" stroke-width="1.25" stroke-dasharray="2.5,3" marker-end="url(#dataArrow)"/>
+<polyline points="345.0,363.0 448.0,363.0 448.0,252.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="542.0,626.0 542.0,392.0" fill="none" stroke="#334155" stroke-width="1.45" stroke-dasharray="6,4" marker-start="url(#msgStart)" marker-end="url(#msgArrow)"/>
+<polyline points="561.0,373.0 607.0,373.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<line x1="678.0" y1="345.0" x2="678.0" y2="326.0" stroke="#475569" stroke-width="1.25" stroke-dasharray="2.5,3" marker-end="url(#dataArrow)"/>
+<polyline points="749.0,373.0 776.0,373.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="798.0,395.0 798.0,411.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="820.0,373.0 851.0,373.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="918.0,401.0 918.0,492.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="985.0,519.0 1016.0,519.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="1038.0,541.0 1038.0,559.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="1060.0,519.0 1108.0,519.0 1108.0,401.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="520.0,224.0 1062.0,224.0 1062.0,274.0 1108.0,274.0 1108.0,345.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="1136.0,345.0 1136.0,224.0 1169.0,224.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="1238.0,252.0 1238.0,325.0 1272.0,325.0 1272.0,345.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="1336.0,373.0 1356.0,373.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="1420.0,401.0 1420.0,492.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<polyline points="1487.0,519.0 1510.0,519.0 1510.0,272.0 1420.0,272.0 1420.0,252.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+<line x1="1380.0" y1="196.0" x2="1323.0" y2="176.0" stroke="#475569" stroke-width="1.25" stroke-dasharray="2.5,3" marker-end="url(#dataArrow)"/>
+<polyline points="1491.0,224.0 1515.0,224.0" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#seqArrow)"/>
+</g>
+<g id="artifacts">
+<path d="M 139.0 347.0 L 156.0 347.0 L 165.0 356.0 L 165.0 379.0 L 139.0 379.0 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.3" stroke-linejoin="round"/><path d="M 156.0 347.0 L 156.0 356.0 L 165.0 356.0" fill="#e2e8f0" stroke="#475569" stroke-width="1.15" stroke-linejoin="round"/><line x1="144.0" y1="362.0" x2="159.0" y2="362.0" stroke="#94a3b8" stroke-width="1.1"/><line x1="144.0" y1="368.0" x2="159.0" y2="368.0" stroke="#94a3b8" stroke-width="1.1"/><line x1="144.0" y1="374.0" x2="155.0" y2="374.0" stroke="#94a3b8" stroke-width="1.1"/>
+<path d="M 667.0 300.0 L 680.0 300.0 L 689.0 309.0 L 689.0 326.0 L 667.0 326.0 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.3" stroke-linejoin="round"/><path d="M 680.0 300.0 L 680.0 309.0 L 689.0 309.0" fill="#e2e8f0" stroke="#475569" stroke-width="1.15" stroke-linejoin="round"/><line x1="672.0" y1="315.0" x2="683.0" y2="315.0" stroke="#94a3b8" stroke-width="1.1"/><line x1="672.0" y1="321.0" x2="683.0" y2="321.0" stroke="#94a3b8" stroke-width="1.1"/><line x1="672.0" y1="327.0" x2="679.0" y2="327.0" stroke="#94a3b8" stroke-width="1.1"/>
+<path d="M 1301.0 163.0 L 1314.0 163.0 L 1323.0 172.0 L 1323.0 189.0 L 1301.0 189.0 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.3" stroke-linejoin="round"/><path d="M 1314.0 163.0 L 1314.0 172.0 L 1323.0 172.0" fill="#e2e8f0" stroke="#475569" stroke-width="1.15" stroke-linejoin="round"/><line x1="1306.0" y1="178.0" x2="1317.0" y2="178.0" stroke="#94a3b8" stroke-width="1.1"/><line x1="1306.0" y1="184.0" x2="1317.0" y2="184.0" stroke="#94a3b8" stroke-width="1.1"/><line x1="1306.0" y1="190.0" x2="1313.0" y2="190.0" stroke="#94a3b8" stroke-width="1.1"/>
+</g>
+<g id="nodes">
+<circle cx="134.0" cy="224.0" r="19" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" filter="url(#softShadow)"/>
+<rect x="125.5" y="218.2" width="17" height="11.6" rx="1" fill="#ffffff" stroke="#1e293b" stroke-width="1.3"/><path d="M 125.5 218.5 L 134.0 224.8 L 142.5 218.5" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="203.0" y="196.0" width="142" height="56" rx="9" ry="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" filter="url(#softShadow)"/>
+<g transform="translate(210.0,202.0)"><polygon points="12.30,6.50 10.29,8.07 10.60,10.60 8.07,10.29 6.50,12.30 4.93,10.29 2.40,10.60 2.71,8.07 0.70,6.50 2.71,4.93 2.40,2.40 4.93,2.71 6.50,0.70 8.07,2.71 10.60,2.40 10.29,4.93" fill="none" stroke="#1d4ed8" stroke-width="1.15" stroke-linejoin="round"/><circle cx="6.5" cy="6.5" r="1.9" fill="none" stroke="#1d4ed8" stroke-width="1.15"/></g>
+<text x="274.0" y="222.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="600" fill="#0f172a">Odoo tạo Invoice</text>
+<text x="274.0" y="236.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="600" fill="#0f172a">nháp từ SO</text>
+<rect x="203.0" y="335.0" width="142" height="56" rx="9" ry="9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" filter="url(#softShadow)"/>
+<g transform="translate(210.0,340.0)" stroke="#1e293b" stroke-width="1.25" fill="none"><circle cx="6.5" cy="3.8" r="2.7"/><path d="M 1.5 12.2 C 1.5 8.5, 11.5 8.5, 11.5 12.2 Z" stroke-linejoin="round"/><line x1="4" y1="9.8" x2="4" y2="12.2" stroke-width="0.9"/><line x1="9" y1="9.8" x2="9" y2="12.2" stroke-width="0.9"/></g>
+<text x="274.0" y="361.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">Kiểm tra,</text>
+<text x="274.0" y="375.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">Confirm Invoice</text>
+<rect x="376.0" y="196.0" width="144" height="56" rx="9" ry="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" filter="url(#softShadow)"/>
+<g transform="translate(383.0,202.0)"><polygon points="12.30,6.50 10.29,8.07 10.60,10.60 8.07,10.29 6.50,12.30 4.93,10.29 2.40,10.60 2.71,8.07 0.70,6.50 2.71,4.93 2.40,2.40 4.93,2.71 6.50,0.70 8.07,2.71 10.60,2.40 10.29,4.93" fill="none" stroke="#1d4ed8" stroke-width="1.15" stroke-linejoin="round"/><circle cx="6.5" cy="6.5" r="1.9" fill="none" stroke="#1d4ed8" stroke-width="1.15"/></g>
+<text x="448.0" y="222.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="600" fill="#0f172a">Odoo ghi sổ doanh</text>
+<text x="448.0" y="236.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="600" fill="#0f172a">thu, phải thu (AR)</text>
+<circle cx="542.0" cy="373.0" r="19" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" filter="url(#softShadow)"/>
+<rect x="533.5" y="367.2" width="17" height="11.6" rx="1" fill="#ffffff" stroke="#1e293b" stroke-width="1.3"/><path d="M 533.5 367.5 L 542.0 373.8 L 550.5 367.5" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+<rect x="607.0" y="345.0" width="142" height="56" rx="9" ry="9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" filter="url(#softShadow)"/>
+<g transform="translate(614.0,350.0)" stroke="#1e293b" stroke-width="1.25" fill="none"><circle cx="6.5" cy="3.8" r="2.7"/><path d="M 1.5 12.2 C 1.5 8.5, 11.5 8.5, 11.5 12.2 Z" stroke-linejoin="round"/><line x1="4" y1="9.8" x2="4" y2="12.2" stroke-width="0.9"/><line x1="9" y1="9.8" x2="9" y2="12.2" stroke-width="0.9"/></g>
+<text x="678.0" y="371.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">Lập Vendor Bill,</text>
+<text x="678.0" y="385.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">đối chiếu 3 chiều</text>
+<polygon points="798.0,351.0 820.0,373.0 798.0,395.0 776.0,373.0" fill="#fefce8" stroke="#1e293b" stroke-width="1.8" filter="url(#softShadow)"/>
+<line x1="790.5" y1="365.5" x2="805.5" y2="380.5" stroke="#0f172a" stroke-width="3.0" stroke-linecap="round"/><line x1="805.5" y1="365.5" x2="790.5" y2="380.5" stroke="#0f172a" stroke-width="3.0" stroke-linecap="round"/>
+<circle cx="798.0" cy="425.0" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="3.6" filter="url(#softShadow)"/>
+<rect x="851.0" y="345.0" width="134" height="56" rx="9" ry="9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" filter="url(#softShadow)"/>
+<g transform="translate(858.0,350.0)" stroke="#1e293b" stroke-width="1.25" fill="none"><circle cx="6.5" cy="3.8" r="2.7"/><path d="M 1.5 12.2 C 1.5 8.5, 11.5 8.5, 11.5 12.2 Z" stroke-linejoin="round"/><line x1="4" y1="9.8" x2="4" y2="12.2" stroke-width="0.9"/><line x1="9" y1="9.8" x2="9" y2="12.2" stroke-width="0.9"/></g>
+<text x="918.0" y="371.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">Post Bill, ghi sổ</text>
+<text x="918.0" y="385.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">công nợ phải trả</text>
+<rect x="851.0" y="492.0" width="134" height="54" rx="9" ry="9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" filter="url(#softShadow)"/>
+<g transform="translate(858.0,497.0)" stroke="#1e293b" stroke-width="1.25" fill="none"><circle cx="6.5" cy="3.8" r="2.7"/><path d="M 1.5 12.2 C 1.5 8.5, 11.5 8.5, 11.5 12.2 Z" stroke-linejoin="round"/><line x1="4" y1="9.8" x2="4" y2="12.2" stroke-width="0.9"/><line x1="9" y1="9.8" x2="9" y2="12.2" stroke-width="0.9"/></g>
+<text x="918.0" y="517.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">Duyệt</text>
+<text x="918.0" y="531.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">thanh toán</text>
+<polygon points="1038.0,497.0 1060.0,519.0 1038.0,541.0 1016.0,519.0" fill="#fefce8" stroke="#1e293b" stroke-width="1.8" filter="url(#softShadow)"/>
+<line x1="1030.5" y1="511.5" x2="1045.5" y2="526.5" stroke="#0f172a" stroke-width="3.0" stroke-linecap="round"/><line x1="1045.5" y1="511.5" x2="1030.5" y2="526.5" stroke="#0f172a" stroke-width="3.0" stroke-linecap="round"/>
+<circle cx="1038.0" cy="573.0" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="3.6" filter="url(#softShadow)"/>
+<rect x="1038.0" y="345.0" width="140" height="56" rx="9" ry="9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" filter="url(#softShadow)"/>
+<g transform="translate(1045.0,350.0)" stroke="#1e293b" stroke-width="1.25" fill="none"><circle cx="6.5" cy="3.8" r="2.7"/><path d="M 1.5 12.2 C 1.5 8.5, 11.5 8.5, 11.5 12.2 Z" stroke-linejoin="round"/><line x1="4" y1="9.8" x2="4" y2="12.2" stroke-width="0.9"/><line x1="9" y1="9.8" x2="9" y2="12.2" stroke-width="0.9"/></g>
+<text x="1108.0" y="371.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">Ghi nhận thanh toán</text>
+<text x="1108.0" y="385.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">(thu COD / chi NCC)</text>
+<rect x="1169.0" y="196.0" width="138" height="56" rx="9" ry="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" filter="url(#softShadow)"/>
+<g transform="translate(1176.0,202.0)"><polygon points="12.30,6.50 10.29,8.07 10.60,10.60 8.07,10.29 6.50,12.30 4.93,10.29 2.40,10.60 2.71,8.07 0.70,6.50 2.71,4.93 2.40,2.40 4.93,2.71 6.50,0.70 8.07,2.71 10.60,2.40 10.29,4.93" fill="none" stroke="#1d4ed8" stroke-width="1.15" stroke-linejoin="round"/><circle cx="6.5" cy="6.5" r="1.9" fill="none" stroke="#1d4ed8" stroke-width="1.15"/></g>
+<text x="1238.0" y="222.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="600" fill="#0f172a">Odoo cấn trừ hóa</text>
+<text x="1238.0" y="236.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="600" fill="#0f172a">đơn, trạng thái Paid</text>
+<rect x="1208.0" y="345.0" width="128" height="56" rx="9" ry="9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" filter="url(#softShadow)"/>
+<g transform="translate(1215.0,350.0)" stroke="#1e293b" stroke-width="1.25" fill="none"><circle cx="6.5" cy="3.8" r="2.7"/><path d="M 1.5 12.2 C 1.5 8.5, 11.5 8.5, 11.5 12.2 Z" stroke-linejoin="round"/><line x1="4" y1="9.8" x2="4" y2="12.2" stroke-width="0.9"/><line x1="9" y1="9.8" x2="9" y2="12.2" stroke-width="0.9"/></g>
+<text x="1272.0" y="371.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">Đối chiếu sao</text>
+<text x="1272.0" y="385.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">kê ngân hàng</text>
+<rect x="1356.0" y="345.0" width="128" height="56" rx="9" ry="9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" filter="url(#softShadow)"/>
+<g transform="translate(1363.0,350.0)" stroke="#1e293b" stroke-width="1.25" fill="none"><circle cx="6.5" cy="3.8" r="2.7"/><path d="M 1.5 12.2 C 1.5 8.5, 11.5 8.5, 11.5 12.2 Z" stroke-linejoin="round"/><line x1="4" y1="9.8" x2="4" y2="12.2" stroke-width="0.9"/><line x1="9" y1="9.8" x2="9" y2="12.2" stroke-width="0.9"/></g>
+<text x="1420.0" y="371.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">Bút toán điều</text>
+<text x="1420.0" y="385.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">chỉnh cuối kỳ</text>
+<rect x="1353.0" y="492.0" width="134" height="54" rx="9" ry="9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" filter="url(#softShadow)"/>
+<g transform="translate(1360.0,497.0)" stroke="#1e293b" stroke-width="1.25" fill="none"><circle cx="6.5" cy="3.8" r="2.7"/><path d="M 1.5 12.2 C 1.5 8.5, 11.5 8.5, 11.5 12.2 Z" stroke-linejoin="round"/><line x1="4" y1="9.8" x2="4" y2="12.2" stroke-width="0.9"/><line x1="9" y1="9.8" x2="9" y2="12.2" stroke-width="0.9"/></g>
+<text x="1420.0" y="517.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">Duyệt, khóa sổ</text>
+<text x="1420.0" y="531.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#0f172a">kỳ (Lock Date)</text>
+<rect x="1349.0" y="196.0" width="142" height="56" rx="9" ry="9" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" filter="url(#softShadow)"/>
+<g transform="translate(1356.0,202.0)"><polygon points="12.30,6.50 10.29,8.07 10.60,10.60 8.07,10.29 6.50,12.30 4.93,10.29 2.40,10.60 2.71,8.07 0.70,6.50 2.71,4.93 2.40,2.40 4.93,2.71 6.50,0.70 8.07,2.71 10.60,2.40 10.29,4.93" fill="none" stroke="#1d4ed8" stroke-width="1.15" stroke-linejoin="round"/><circle cx="6.5" cy="6.5" r="1.9" fill="none" stroke="#1d4ed8" stroke-width="1.15"/></g>
+<text x="1420.0" y="222.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="600" fill="#0f172a">Odoo lập báo cáo</text>
+<text x="1420.0" y="236.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="11.0" font-weight="600" fill="#0f172a">tài chính, thuế</text>
+<circle cx="1532.0" cy="224.0" r="17" fill="#ffffff" stroke="#0f172a" stroke-width="3.6" filter="url(#softShadow)"/>
+</g>
+<g id="labels">
+<text x="36" y="38" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#0f172a" letter-spacing="0.3">BPMN 2.0 - TÀI CHÍNH KẾ TOÁN (ACCOUNTING) TRÊN ODOO - RỪNG BEAUTY</text>
+<text x="36" y="58" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Hợp nhất chứng từ Bán hàng (Invoice) &amp; Mua hàng (Vendor Bill) • Cấn trừ công nợ, đối chiếu ngân hàng &amp; khóa sổ kỳ</text>
+<text x="221.0" y="102.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Bán hàng / Kho (nguồn chứng từ bán)</text>
+<text x="59.0" y="209.0" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 59.0 216.0)" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Odoo</text>
+<text x="59.0" y="224.0" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 59.0 216.0)" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#334155">(hệ thống)</text>
+<text x="59.0" y="369.0" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 59.0 369.0)" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Kế toán</text>
+<text x="59.0" y="523.0" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 59.0 523.0)" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Kế toán trưởng</text>
+<text x="605.0" y="650.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Mua hàng / Kho (nguồn chứng từ mua)</text>
+<text x="134.0" y="250.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">DO đã giao</text>
+<text x="134.0" y="263.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">(To Invoice)</text>
+<text x="152.0" y="384.2" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="9.3" font-weight="600" fill="#334155">Customer</text>
+<text x="152.0" y="395.8" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="9.3" font-weight="600" fill="#334155">Invoice</text>
+<text x="542.0" y="323.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">Hàng đã nhận</text>
+<text x="542.0" y="336.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#334155">(To Bill)</text>
+<text x="695.0" y="313.0" text-anchor="start" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="9.3" font-weight="600" fill="#334155">Vendor Bill</text>
+<text x="798.0" y="338.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#0f172a">Khớp 3 chiều?</text>
+<text x="824.0" y="418.8" text-anchor="start" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#1e293b">Chờ NCC chỉnh</text>
+<text x="824.0" y="431.2" text-anchor="start" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#1e293b">hóa đơn</text>
+<rect x="802.6" y="395.0" width="30.8" height="15" rx="3" fill="#ffffff" opacity="0.88"/>
+<text x="818.0" y="403.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#0f172a">Lệch</text>
+<rect x="819.6" y="353.0" width="30.8" height="15" rx="3" fill="#ffffff" opacity="0.88"/>
+<text x="835.0" y="361.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#0f172a">Khớp</text>
+<text x="1038.0" y="484.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#0f172a">Duyệt?</text>
+<text x="1064.0" y="566.8" text-anchor="start" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#1e293b">Chưa thanh toán,</text>
+<text x="1064.0" y="579.2" text-anchor="start" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#1e293b">giữ theo dõi</text>
+<rect x="1040.9" y="542.0" width="74.2" height="15" rx="3" fill="#ffffff" opacity="0.88"/>
+<text x="1078.0" y="550.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#0f172a">Không duyệt</text>
+<rect x="1057.5" y="499.0" width="37.0" height="15" rx="3" fill="#ffffff" opacity="0.88"/>
+<text x="1076.0" y="507.0" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="600" fill="#0f172a">Duyệt</text>
+<text x="1295.0" y="176.0" text-anchor="end" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="9.3" font-weight="600" fill="#334155">BCTC / Thuế</text>
+<text x="1532.0" y="248.8" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#1e293b">Hoàn tất</text>
+<text x="1532.0" y="261.2" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.3" font-weight="500" fill="#1e293b">kỳ kế toán</text>
+</g>
+<g id="legend">
+<g transform="translate(36,690)" stroke="#1e293b" stroke-width="1.25" fill="none"><circle cx="6.5" cy="3.8" r="2.7"/><path d="M 1.5 12.2 C 1.5 8.5, 11.5 8.5, 11.5 12.2 Z" stroke-linejoin="round"/><line x1="4" y1="9.8" x2="4" y2="12.2" stroke-width="0.9"/><line x1="9" y1="9.8" x2="9" y2="12.2" stroke-width="0.9"/></g>
+<text x="55" y="697" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">User Task: người dùng thao tác trên Odoo</text>
+<g transform="translate(281,690)"><polygon points="12.30,6.50 10.29,8.07 10.60,10.60 8.07,10.29 6.50,12.30 4.93,10.29 2.40,10.60 2.71,8.07 0.70,6.50 2.71,4.93 2.40,2.40 4.93,2.71 6.50,0.70 8.07,2.71 10.60,2.40 10.29,4.93" fill="none" stroke="#1d4ed8" stroke-width="1.15" stroke-linejoin="round"/><circle cx="6.5" cy="6.5" r="1.9" fill="none" stroke="#1d4ed8" stroke-width="1.15"/></g>
+<rect x="278" y="688" width="19" height="17" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="0.9"/>
+<g transform="translate(281,690)"><polygon points="12.30,6.50 10.29,8.07 10.60,10.60 8.07,10.29 6.50,12.30 4.93,10.29 2.40,10.60 2.71,8.07 0.70,6.50 2.71,4.93 2.40,2.40 4.93,2.71 6.50,0.70 8.07,2.71 10.60,2.40 10.29,4.93" fill="none" stroke="#1d4ed8" stroke-width="1.15" stroke-linejoin="round"/><circle cx="6.5" cy="6.5" r="1.9" fill="none" stroke="#1d4ed8" stroke-width="1.15"/></g>
+<text x="302" y="697" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Service Task: Odoo tự xử lý</text>
+<g transform="translate(469,691)"><rect x="0.5" y="1.5" width="13" height="9" rx="1" fill="#1e293b" stroke="#1e293b" stroke-width="1"/><path d="M 1 2 L 7 6.8 L 13 2" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linejoin="round"/></g>
+<g transform="translate(486,691)"><rect x="0.5" y="1.5" width="13" height="9" rx="1" fill="#ffffff" stroke="#1e293b" stroke-width="1.15"/><path d="M 1 2 L 7 6.8 L 13 2" fill="none" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/></g>
+<line x1="505" y1="697" x2="531" y2="697" stroke="#334155" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="537" y="697" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Send/Receive &amp; Message Flow (liên phòng ban / ngoài)</text>
+<path d="M 811 689 L 821 689 L 825 693 L 825 705 L 811 705 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.15"/><path d="M 821 689 L 821 693 L 825 693" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+<text x="831" y="697" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Information Artifact (Dữ liệu / Chứng từ Odoo)</text>
+<polygon points="1094,690 1101,697 1094,704 1087,697" fill="#fefce8" stroke="#1e293b" stroke-width="1.3"/><text x="1094" y="697.5" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#0f172a">X</text>
+<text x="1107" y="697" dominant-baseline="central" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Gateway (XOR)</text>
+</g>
+</svg>

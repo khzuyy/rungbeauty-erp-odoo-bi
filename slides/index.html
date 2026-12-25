@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rừng Beauty — Triển khai Hệ thống Odoo ERP (IS336.R13 · Nhóm 10)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@300;400&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===========================================
+       FIXED 16:9 STAGE: MANDATORY BASE STYLES
+       Include this ENTIRE file in every presentation.
+       Slides are authored at 1920×1080 and scaled as a whole.
+       =========================================== */
+
+    /* 1. Lock the browser viewport */
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    /* 2. Full-window deck viewport */
+    .deck-viewport {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    /* 3. Fixed 16:9 design canvas.
+       JavaScript sets transform: translate(...) scale(...). */
+    .deck-stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        transform-origin: 0 0;
+        background: var(--slide-bg, #fff);
+    }
+
+    /* 4. Slides stack inside the fixed stage.
+       Content must be laid out at 1920×1080, not reflowed per device. */
+    .slide {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        display: block;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        background: var(--slide-bg, #fff);
+    }
+
+    .slide.active,
+    .slide.visible {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 1;
+    }
+
+    /* 5. Keep media inside authored slide bounds */
+    img,
+    video,
+    canvas,
+    svg {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    /* 6. Presentation chrome stays outside the slide design system */
+    .deck-controls {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        z-index: 1000;
+    }
+
+    /* 7. Print one fixed-size slide per page */
+    @media print {
+        html,
+        body {
+            width: 1920px;
+            height: auto;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-viewport {
+            position: static;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-stage {
+            position: static;
+            width: auto;
+            height: auto;
+            transform: none !important;
+            background: none;
+        }
+
+        .slide {
+            position: relative;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            width: 1920px;
+            height: 1080px;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .slide:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .deck-controls {
+            display: none !important;
+        }
+    }
+
+    /* 8. Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.2s !important;
+        }
+    }
+
+    /* ===========================================
+       GROVE MONOGRAPH DESIGN TOKENS
+       =========================================== */
+    :root {
+      --bg: #192b1b;
+      --bg-alt: #1e3221;
+      --bg-light: #e8e4d6;
+      --bg-light-alt: #dedad0;
+      --fg: #d4cfbf;
+      --fg-2: rgba(212, 207, 191, 0.72);
+      --fg-3: rgba(212, 207, 191, 0.36);
+      --fg-light: #192b1b;
+      --fg-light-2: rgba(25, 43, 27, 0.65);
+      --fg-light-3: rgba(25, 43, 27, 0.38);
+      --accent: #c8524a;
+      --border: rgba(212, 207, 191, 0.14);
+      --border-light: rgba(25, 43, 27, 0.16);
+      --watermark-dark: rgba(212, 207, 191, 0.052);
+      --watermark-light: rgba(25, 43, 27, 0.052);
+      --medallion: #efece2;
+
+      --stage-bg: #101c12;
+      --slide-bg: #192b1b;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Be Vietnam Pro', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-enter: 0.7s;
+    }
+
+    /* ===========================================
+       BASE SLIDE SURFACES & TYPOGRAPHY
+       =========================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    .slide {
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      font-family: var(--font-body);
+      font-weight: 300;
+    }
+
+    .slide-dark {
+      background: var(--bg);
+      color: var(--fg);
+      --surface-fg: var(--fg);
+      --surface-fg-2: var(--fg-2);
+      --surface-fg-3: var(--fg-3);
+      --surface-alt: var(--bg-alt);
+      --surface-line: var(--border);
+      --surface-watermark: var(--watermark-dark);
+    }
+
+    .slide-light {
+      background: var(--bg-light);
+      color: var(--fg-light);
+      --surface-fg: var(--fg-light);
+      --surface-fg-2: var(--fg-light-2);
+      --surface-fg-3: var(--fg-light-3);
+      --surface-alt: var(--bg-light-alt);
+      --surface-line: var(--border-light);
+      --surface-watermark: var(--watermark-light);
+    }
+
+    .slide-inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 1920px;
+      height: 1080px;
+      padding: 46px 88px 42px 88px;
+      overflow: hidden;
+    }
+
+    /* Watermark numeral — strictly Playfair Display weight 400 */
+    .grove-num {
+      position: absolute;
+      right: 64px;
+      bottom: -86px;
+      font-family: var(--font-display);
+      font-size: 460px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--surface-watermark);
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+
+    /* Top chrome & bottom foot bars (1px hairlines only) */
+    .slide-chrome,
+    .slide-foot {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .slide-chrome {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--surface-line);
+      margin-bottom: 28px;
+    }
+
+    .slide-foot {
+      padding-top: 14px;
+      border-top: 1px solid var(--surface-line);
+      margin-top: 22px;
+    }
+
+    .mono-label {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--surface-fg-2);
+    }
+
+    .mono-label.bright {
+      color: var(--surface-fg);
+    }
+
+    .mono-label.coral {
+      color: var(--accent);
+    }
+
+    /* Content container between chrome and foot */
+    .slide-body {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Kicker -> 36px coral rule -> Headline triad */
+    .heading-block {
+      margin-bottom: 28px;
+      flex-shrink: 0;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 300;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .rule-coral {
+      width: 36px;
+      height: 1px;
+      background: var(--accent);
+      margin-bottom: 18px;
+    }
+
+    .rule-full {
+      width: 100%;
+      height: 1px;
+      background: var(--surface-line);
+    }
+
+    /* STRICT RULE: Playfair Display ONLY weight 400 (never bold) */
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      color: var(--surface-fg);
+    }
+
+    h1 em, h2 em, h3 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    .h1-cover {
+      font-size: 102px;
+      line-height: 1.07;
+      letter-spacing: -0.015em;
+    }
+
+    .h1-close {
+      font-size: 74px;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .h2-slide {
+      font-size: 56px;
+      line-height: 1.14;
+      letter-spacing: -0.01em;
+    }
+
+    .h3-sub {
+      font-size: 30px;
+      line-height: 1.28;
+    }
+
+    .lead-copy {
+      font-family: var(--font-body);
+      font-size: 23px;
+      font-weight: 300;
+      line-height: 1.58;
+      color: var(--surface-fg-2);
+    }
+
+    .body-copy {
+      font-family: var(--font-body);
+      font-size: 19px;
+      font-weight: 300;
+      line-height: 1.56;
+      color: var(--surface-fg);
+    }
+
+    .body-copy .muted {
+      color: var(--surface-fg-2);
+    }
+
+    .body-copy strong {
+      font-weight: 500;
+      color: var(--surface-fg);
+    }
+
+    .code-inline {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    /* Universal Grove em-dash bullet list */
+    .em-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      list-style: none;
+    }
+
+    .em-list.tight {
+      gap: 15px;
+    }
+
+    .em-list li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      align-items: baseline;
+      column-gap: 10px;
+      font-family: var(--font-body);
+      font-size: 19.5px;
+      font-weight: 300;
+      line-height: 1.54;
+      color: var(--surface-fg);
+    }
+
+    .em-list.compact li {
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .em-list li::before {
+      content: "—";
+      font-family: var(--font-mono);
+      font-weight: 300;
+      color: var(--accent);
+    }
+
+    .em-list li strong {
+      font-weight: 500;
+      color: var(--surface-fg);
+    }
+
+    .em-list li .dim {
+      color: var(--surface-fg-2);
+    }
+
+    /* Grove Stat figures (zero box fill — hairline bottom only) */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .grove-stat {
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--surface-line);
+    }
+
+    .grove-stat-val {
+      font-family: var(--font-display);
+      font-size: 74px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .grove-stat-label {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--surface-fg-2);
+      line-height: 1.4;
+    }
+
+    /* Flat 1px hairline media frames (zero radius, zero shadow) */
+    .media-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .media-frame {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .media-box {
+      border: 1px solid var(--surface-line);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .media-box.svg-mat {
+      background: #ffffff;
+      border: 1px solid var(--surface-line);
+      padding: 10px;
+    }
+
+    .media-box.shot-mat {
+      background: #1e2128;
+      border: 1px solid var(--surface-line);
+      padding: 0;
+    }
+
+    .media-box.shot-light {
+      background: #ffffff;
+      border: 1px solid var(--surface-line);
+      padding: 0;
+    }
+
+    .media-box img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .media-box.zoomable {
+      cursor: zoom-in;
+      transition: border-color 0.25s ease;
+    }
+
+    .media-box.zoomable:hover {
+      border-color: var(--accent);
+    }
+
+    .media-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--surface-fg-2);
+    }
+
+    .media-caption .zoom-hint {
+      color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .shots-2up {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .shots-2up.crm-ratio {
+      grid-template-columns: 0.84fr 1.16fr;
+    }
+
+    .shots-3up {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    /* Hairline data tables */
+    .grove-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--surface-line);
+    }
+
+    .grove-table th,
+    .grove-table td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--surface-line);
+      vertical-align: top;
+    }
+
+    .grove-table th {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 300;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .grove-table td {
+      font-family: var(--font-body);
+      font-size: 15.5px;
+      font-weight: 300;
+      line-height: 1.42;
+      color: var(--surface-fg);
+    }
+
+    .grove-table td.mono-cell {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      letter-spacing: 0.04em;
+      color: var(--surface-fg-2);
+      white-space: nowrap;
+    }
+
+    .grove-table td.pct-cell {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--accent);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .grove-table td.center {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+    }
+
+    .grove-table th.center {
+      text-align: center;
+    }
+
+    .grove-table td.allow {
+      color: var(--fg);
+      font-weight: 400;
+    }
+
+    .grove-table td.deny {
+      color: var(--surface-fg-3);
+    }
+
+    /* ===========================================
+       SLIDE-SPECIFIC LAYOUTS
+       =========================================== */
+
+    /* SLIDE 1: Cover & Fixed Circular Logo Medallion */
+    .cover-grid {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1120px 560px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0;
+    }
+
+    .cover-subtitle {
+      margin-top: 30px;
+      max-width: 940px;
+    }
+
+    .cover-pillars {
+      margin-top: 44px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 40px;
+      max-width: 940px;
+      padding-top: 26px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cover-pillar {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      font-size: 20px;
+      font-weight: 300;
+      color: var(--fg);
+    }
+
+    .cover-pillar .dash {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .medallion-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* CRITICAL FIX: Square PNG sits strictly inside circular medallion */
+    .medallion-outer {
+      width: 440px;
+      height: 440px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 207, 191, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .medallion-outer::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(200, 82, 74, 0.45);
+      pointer-events: none;
+    }
+
+    .medallion-inner {
+      width: 384px;
+      height: 384px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--medallion);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .medallion-inner img {
+      width: 256px;
+      height: 256px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      display: block;
+    }
+
+    .medallion-caption {
+      margin-top: 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cover-team-name {
+      font-size: 16px;
+      font-weight: 300;
+      color: var(--fg);
+      margin-top: 6px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .slide-cover .slide-inner {
+      padding-bottom: 52px;
+    }
+
+    .advisor-name {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--fg);
+      margin-top: 4px;
+    }
+
+    /* Two-column editorial splits */
+    .split-50-50 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 72px;
+      flex: 1;
+      min-height: 0;
+      align-items: start;
+    }
+
+    .split-module {
+      display: grid;
+      grid-template-columns: 650px 1fr;
+      gap: 54px;
+      flex: 1;
+      min-height: 0;
+      align-items: start;
+    }
+
+    .split-inventory {
+      display: grid;
+      grid-template-columns: 610px 1fr;
+      gap: 52px;
+      flex: 1;
+      min-height: 0;
+      align-items: start;
+    }
+
+    .split-bi {
+      display: grid;
+      grid-template-columns: 650px 1fr;
+      gap: 56px;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+
+    .split-ml {
+      display: grid;
+      grid-template-columns: 680px 1fr;
+      gap: 56px;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+
+    .split-security {
+      display: grid;
+      grid-template-columns: 820px 1fr;
+      gap: 64px;
+      flex: 1;
+      min-height: 0;
+      align-items: start;
+    }
+
+    .split-close {
+      display: grid;
+      grid-template-columns: 760px 1fr;
+      gap: 68px;
+      flex: 1;
+      min-height: 0;
+      align-items: start;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 300;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .sub-block {
+      padding-top: 22px;
+      border-top: 1px solid var(--surface-line);
+      margin-top: 24px;
+    }
+
+    .out-of-scope-note {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-left: 1px solid var(--accent);
+      background: var(--surface-alt);
+      font-size: 16.5px;
+      font-weight: 300;
+      line-height: 1.5;
+      color: var(--surface-fg-2);
+    }
+
+    .metric-strip {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--surface-line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .metric-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface-line);
+      font-size: 17px;
+    }
+
+    .metric-line .m-key {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--surface-fg-2);
+    }
+
+    .metric-line .m-val {
+      font-family: var(--font-body);
+      font-weight: 400;
+      color: var(--surface-fg);
+      text-align: right;
+    }
+
+    /* SLIDE 3: Architecture Diagram & 5 Integration Bridges */
+    .arch-diagram {
+      border: 1px solid var(--border);
+      background: var(--bg-alt);
+      padding: 28px 34px 26px 34px;
+      margin-bottom: 30px;
+    }
+
+    .arch-layer-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .arch-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .arch-node {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 18px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .arch-node-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .arch-node-title {
+      font-family: var(--font-display);
+      font-size: 25px;
+      font-weight: 400;
+      color: var(--fg);
+      line-height: 1.2;
+    }
+
+    .arch-node-sub {
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      font-weight: 300;
+      color: var(--fg-2);
+    }
+
+    .arch-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      color: var(--accent);
+      flex-shrink: 0;
+      width: 24px;
+    }
+
+    .arch-bridge-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0;
+      gap: 4px;
+    }
+
+    .arch-bridge-line {
+      width: 1px;
+      height: 18px;
+      background: var(--accent);
+    }
+
+    .arch-bridge-pill {
+      padding: 7px 24px;
+      border: 1px solid var(--accent);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--fg);
+    }
+
+    .arch-row-bi {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+    }
+
+    .bridges-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+      gap: 0;
+    }
+
+    .bridge-item {
+      padding: 0 22px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bridge-item:first-child {
+      padding-left: 0;
+    }
+
+    .bridge-item:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .bridge-num {
+      font-family: var(--font-display);
+      font-size: 38px;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .bridge-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--fg);
+      line-height: 1.38;
+    }
+
+    .bridge-desc {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 300;
+      line-height: 1.48;
+      color: var(--fg-2);
+    }
+
+    /* SLIDE 11: Sprint Strip */
+    .sprint-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .sprint-item {
+      border-right: 1px solid var(--border);
+      padding-right: 14px;
+    }
+
+    .sprint-item:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .sprint-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.14em;
+      margin-bottom: 6px;
+    }
+
+    .sprint-desc {
+      font-size: 15.5px;
+      font-weight: 300;
+      color: var(--fg);
+      line-height: 1.4;
+    }
+
+    /* SLIDE 12: Closing Demo Handoff Bar */
+    .close-foot {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 32px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+      flex-shrink: 0;
+    }
+
+    .close-brand {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .seal-outer {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 1px solid rgba(200, 82, 74, 0.5);
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .seal-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--medallion);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .seal-inner img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      display: block;
+    }
+
+    .close-thanks {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--fg);
+    }
+
+    .demo-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 22px;
+      border: 1px solid var(--accent);
+      background: var(--bg-alt);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .demo-strip span.coral {
+      color: var(--accent);
+    }
+
+    /* ===========================================
+       GROVE ENTRANCE ANIMATIONS ([data-anim])
+       =========================================== */
+    [data-anim] {
+      opacity: 0;
+      transition: opacity var(--dur-enter) var(--ease-enter),
+                  transform var(--dur-enter) var(--ease-enter);
+      will-change: opacity, transform;
+    }
+
+    [data-anim="fade-up"] { transform: translateY(26px); }
+    [data-anim="fade-in"] { transform: none; }
+    [data-anim="scale-in"] { transform: scale(0.95); }
+
+    [data-delay="0"] { transition-delay: 0s; }
+    [data-delay="1"] { transition-delay: 0.08s; }
+    [data-delay="2"] { transition-delay: 0.18s; }
+    [data-delay="3"] { transition-delay: 0.3s; }
+    [data-delay="4"] { transition-delay: 0.44s; }
+    [data-delay="5"] { transition-delay: 0.6s; }
+    [data-delay="6"] { transition-delay: 0.78s; }
+
+    .slide.active.visible [data-anim],
+    body.static-mode .slide.active [data-anim] {
+      opacity: 1;
+      transform: none;
+    }
+
+    body.static-mode .slide,
+    body.static-mode [data-anim] {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    /* ===========================================
+       NAVIGATION DOTS (OUTSIDE STAGE)
+       =========================================== */
+    .nav-dots {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      z-index: 1000;
+      padding: 0;
+      background: transparent;
+      border: none;
+    }
+
+    .nav-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: rgba(212, 207, 191, 0.28);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    body.on-light .nav-dot {
+      background: rgba(25, 43, 27, 0.24);
+    }
+
+    .nav-dot.active,
+    body.on-light .nav-dot.active {
+      background: var(--accent);
+      transform: scale(1.6);
+    }
+
+    .nav-dot:hover {
+      background: rgba(212, 207, 191, 0.8);
+    }
+
+    body.on-light .nav-dot:hover {
+      background: rgba(25, 43, 27, 0.72);
+    }
+
+    /* ===========================================
+       LIGHTBOX ZOOM OVERLAY
+       =========================================== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(16, 28, 18, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 52px;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    .lightbox-stage {
+      max-width: 94vw;
+      max-height: 82vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid rgba(212, 207, 191, 0.25);
+      padding: 12px;
+    }
+
+    .lightbox-stage img {
+      max-width: calc(94vw - 24px);
+      max-height: calc(82vh - 24px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-bar {
+      margin-top: 16px;
+      width: min(94vw, 1200px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--fg);
+    }
+
+    .lightbox-close {
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover {
+      background: var(--accent);
+      color: var(--fg);
+    }
+
+    /* ===========================================
+       SPEAKER NOTES DRAWER (TOGGLE: N KEY)
+       =========================================== */
+    .notes-drawer {
+      position: fixed;
+      right: 24px;
+      bottom: 62px;
+      width: min(520px, 90vw);
+      max-height: 44vh;
+      background: #142316;
+      border: 1px solid rgba(212, 207, 191, 0.28);
+      color: var(--fg);
+      z-index: 8000;
+      padding: 18px 22px;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .notes-drawer.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .notes-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .notes-body {
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      font-weight: 300;
+      line-height: 1.62;
+      color: var(--fg);
+    }
+
+    /* ===========================================
+       INLINE EDITING AFFORDANCE (HOTZONE + JS)
+       =========================================== */
+    /* Do NOT use CSS ~ sibling selector for this!
+       pointer-events: none breaks the hover chain.
+       Must use JS with delay timeout. */
+    .edit-hotzone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 80px;
+      height: 80px;
+      z-index: 10000;
+      cursor: pointer;
+    }
+
+    .edit-toggle {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10001;
+      border: 1px solid rgba(212, 207, 191, 0.35);
+      background: #142316;
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, border-color 0.2s ease;
+    }
+
+    .edit-toggle.show,
+    .edit-toggle.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .edit-toggle.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .edit-save-toast {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 10001;
+      border: 1px solid var(--accent);
+      background: #142316;
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .edit-save-toast.show {
+      opacity: 1;
+    }
+
+    body.edit-mode [contenteditable="true"] {
+      outline: 1px dashed rgba(200, 82, 74, 0.55);
+      outline-offset: 2px;
+      cursor: text;
+    }
+
+    /* Hide non-slide UI when printing */
+    @media print {
+      .nav-dots,
+      .lightbox,
+      .notes-drawer,
+      .edit-hotzone,
+      .edit-toggle,
+      .edit-save-toast {
+        display: none !important;
+      }
+      [data-anim] {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Inline Edit Controls (top-left hotzone + JS 400ms grace timeout) -->
+  <div class="edit-hotzone" aria-hidden="true"></div>
+  <button class="edit-toggle" id="editToggle" type="button" title="Chế độ chỉnh sửa (E)">Sửa chữ (E)</button>
+  <div class="edit-save-toast" id="editToast">Đã lưu nháp cục bộ</div>
+
+  <!-- Full-Window Fixed 16:9 Deck Stage -->
+  <div class="deck-viewport">
+    <main class="deck-stage" id="deckStage">
+
+      <!-- =========================================
+           SLIDE 01: COVER (DARK FOREST)
+           ========================================= -->
+      <section class="slide slide-dark slide-cover active visible" data-title="Trang bìa" data-notes="[0:00 – 0:30 · 30s] Chào thầy và các bạn. Em đại diện Nhóm 10 (IS336.R13) trình bày đồ án cuối kỳ: Triển khai hệ thống Odoo ERP cho cửa hàng mỹ phẩm chính hãng trực tuyến Rừng Beauty. Điểm nổi bật của nhóm là chuỗi 5 phân hệ khép kín theo chuẩn BPMN 2.0 trên Odoo 20.0+e, kết hợp kiểm soát Lô/FEFO, Web BI &amp; Power BI, ML Engine và trợ lý AI LiveChat nối thẳng CRM.">
+        <div class="slide-inner">
+          <div class="grove-num" aria-hidden="true">10</div>
+
+          <header class="slide-chrome" data-anim="fade-in" data-delay="0">
+            <span class="mono-label bright">ĐỒ ÁN MÔN HỌC · IS336.R13 · ĐH CÔNG NGHỆ THÔNG TIN (UIT) — KHOA HTTT</span>
+            <span class="mono-label">TP. HỒ CHÍ MINH · 12/2026 &nbsp;&nbsp;<span class="coral">01 / 12</span></span>
+          </header>
+
+          <div class="cover-grid">
+            <div>
+              <div class="kicker" data-anim="fade-up" data-delay="1">BÁO CÁO ĐỒ ÁN CUỐI KỲ · NHÓM 10</div>
+              <div class="rule-coral" data-anim="fade-in" data-delay="1"></div>
+              <h1 class="h1-cover" data-anim="fade-up" data-delay="2">
+                Triển khai Hệ thống<br />
+                Odoo ERP cho<br />
+                <em>Rừng Beauty</em>
+              </h1>
+              <p class="lead-copy cover-subtitle" data-anim="fade-up" data-delay="3">
+                Giải pháp ERP khép kín 5 phân hệ (BPMN 2.0 · Odoo 20.0+e), kiểm soát Lô/FEFO, Web BI &amp; Power BI, ML Engine và AI LiveChat Agent.
+              </p>
+              <div class="cover-pillars" data-anim="fade-up" data-delay="4">
+                <div class="cover-pillar"><span class="dash">—</span><span>5 Phân hệ Odoo ERP</span></div>
+                <div class="cover-pillar"><span class="dash">—</span><span>FEFO &amp; 3-Way Matching</span></div>
+                <div class="cover-pillar"><span class="dash">—</span><span>Web BI + 24 DAX &amp; ML</span></div>
+                <div class="cover-pillar"><span class="dash">—</span><span>AI LiveChat → CRM</span></div>
+              </div>
+            </div>
+
+            <div class="medallion-col" data-anim="scale-in" data-delay="3">
+              <div class="medallion-outer">
+                <div class="medallion-inner">
+                  <img src="assets/logo_rungbeauty.png" alt="Logo Rừng Beauty" />
+                </div>
+              </div>
+              <div class="medallion-caption">
+                <span class="mono-label">ODOO EDUCATION · CLOUD SAAS</span>
+                <span class="body-copy">edu-rungbeauty.odoo.com</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot" data-anim="fade-in" data-delay="5">
+            <div>
+              <div class="mono-label">NHÓM 10 (5 THÀNH VIÊN)</div>
+              <div class="cover-team-name">Hà Phan Khánh Duy · Đinh Vũ Minh Khôi · Nguyễn Trung Kiên · Đào Trọng Định · Nguyễn Thành Khang</div>
+            </div>
+            <div style="text-align: right; flex-shrink: 0;">
+              <div class="mono-label">GIẢNG VIÊN HƯỚNG DẪN</div>
+              <div class="advisor-name">ThS. Huỳnh Đức Huy</div>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 02: CONTEXT, PAIN POINTS & SCOPE (LIGHT)
+           ========================================= -->
+      <section class="slide slide-light" data-title="Bối cảnh & Phạm vi" data-notes="[0:30 – 1:20 · 50s] Trước khi có ERP, Rừng Beauty vận hành đa kênh bằng Excel nên gặp 4 nỗi đau lớn: lệch tồn kho gây bán vượt tồn, không kiểm soát được Lô/HSD mỹ phẩm, đối soát công nợ và giá vốn thủ công, và dữ liệu khách bị phân tán. Để xử lý triệt để, nhóm thiết kế 5 phân hệ lõi trên Odoo 20.0+e cùng 2 mở rộng là BI/DAX và ML Engine.">
+        <div class="slide-inner">
+          <div class="grove-num" aria-hidden="true">02</div>
+
+          <header class="slide-chrome" data-anim="fade-in" data-delay="0">
+            <span class="mono-label bright">RỪNG BEAUTY · ODOO ERP (IS336.R13)</span>
+            <span class="mono-label">CHƯƠNG 1–2 · BÀI TOÁN &amp; PHẠM VI</span>
+          </header>
+
+          <div class="slide-body">
+            <div class="heading-block">
+              <div class="kicker" data-anim="fade-up" data-delay="1">BỐI CẢNH DOANH NGHIỆP</div>
+              <div class="rule-coral" data-anim="fade-in" data-delay="1"></div>
+              <h2 class="h2-slide" data-anim="fade-up" data-delay="2">Từ vận hành Excel rời rạc đến <em>ERP khép kín</em></h2>
+            </div>
+
+            <div class="split-50-50">
+              <div data-anim="fade-up" data-delay="3">
+                <div class="section-kicker">04 NỖI ĐAU VẬN HÀNH TRƯỚC KHI TRIỂN KHAI</div>
+                <ul class="em-list">
+                  <li><span><strong>Lệch tồn kho đa kênh</strong> <span class="dim">(Website, Shopee, FB, Zalo)</span> → cập nhật tay dẫn đến bán vượt tồn <em>(Overselling)</em>, hủy đơn và giảm uy tín gian hàng.</span></li>
+                  <li><span><strong>Rủi ro Lô &amp; Hạn sử dụng</strong> → không theo dõi mã lô nên xuất cảm tính, bỏ quên lô cũ gây cận date, hư hỏng và thất thoát vốn.</span></li>
+                  <li><span><strong>Đối soát công nợ &amp; giá vốn thủ công</strong> → khó khớp phiếu xuất, tiền COD, khuyến mãi và hóa đơn NCC theo thời gian thực.</span></li>
+                  <li><span><strong>Dữ liệu khách hàng phân tán</strong> → nằm rải rác trên khung chat, không định danh tập trung và bỏ lỡ chu kỳ chăm sóc lại 45–60 ngày.</span></li>
+                </ul>
+              </div>
+
+              <div data-anim="fade-up" data-delay="4">
+                <div class="stat-row">
+                  <div class="grove-stat">
+                    <div class="grove-stat-val">05</div>
+                    <div class="grove-stat-label">Phân hệ<br />ERP lõi</div>
+                  </div>
+                  <div class="grove-stat">
+                    <div class="grove-stat-val">18</div>
+                    <div class="grove-stat-label">SKU · 06<br />Danh mục</div>
+                  </div>
+                  <div class="grove-stat">
+                    <div class="grove-stat-val">05</div>
+                    <div class="grove-stat-label">Vai trò<br />RBAC nội bộ</div>
+                  </div>
+                </div>
+
+                <div class="sub-block">
+                  <div class="section-kicker">PHẠM VI TRIỂN KHAI TRÊN ODOO 20.0+e</div>
+                  <ul class="em-list tight compact">
+                    <li><span><strong>5 phân hệ lõi:</strong> Purchase, Inventory (FEFO), Sales &amp; Website eCommerce, CRM &amp; AI LiveChat, Accounting (TT200).</span></li>
+                    <li><span><strong>2 phân hệ mở rộng:</strong> Web BI (Streamlit) + Power BI (24 DAX) và ML Engine (TF-IDF · Ridge/ROP).</span></li>
+                  </ul>
+                  <div class="out-of-scope-note">
+                    <strong>Ngoài phạm vi hiện tại:</strong> API trực tiếp sàn Shopee/TikTok Shop, cổng thanh toán online thời gian thực (VNPay/MoMo) và phân hệ Sản xuất (MRP).
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot">
+            <span class="mono-label">NHÓM 10 · UIT — KHOA HTTT</span>
+            <span class="mono-label bright">02 / 12</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 03: ARCHITECTURE & 5 INTEGRATION BRIDGES (DARK)
+           ========================================= -->
+      <section class="slide slide-dark" data-title="Kiến trúc tổng thể" data-notes="[1:20 – 2:10 · 50s] Điểm mạnh nhất của ERP là tính liên thông dữ liệu thời gian thực. Ở tầng trên, 5 phân hệ Odoo Online nối với nhau qua 5 cầu nối nghiệp vụ tự động. Do Odoo Online SaaS không mở cổng PostgreSQL, nhóm viết cầu nối Python XML-RPC để đồng bộ Live 8 bảng dữ liệu chuẩn hóa lên cả Streamlit Web BI và Power BI Desktop.">
+        <div class="slide-inner">
+          <div class="grove-num" aria-hidden="true">03</div>
+
+          <header class="slide-chrome" data-anim="fade-in" data-delay="0">
+            <span class="mono-label bright">RỪNG BEAUTY · ODOO ERP (IS336.R13)</span>
+            <span class="mono-label">CHƯƠNG 3 · KIẾN TRÚC HỆ THỐNG</span>
+          </header>
+
+          <div class="slide-body">
+            <div class="heading-block">
+              <div class="kicker" data-anim="fade-up" data-delay="1">LIÊN THÔNG DỮ LIỆU THỜI GIAN THỰC</div>
+              <div class="rule-coral" data-anim="fade-in" data-delay="1"></div>
+              <h2 class="h2-slide" data-anim="fade-up" data-delay="2">Một cơ sở dữ liệu duy nhất, <em>5 điểm tích hợp</em> cốt lõi</h2>
+            </div>
+
+            <div class="arch-diagram" data-anim="fade-up" data-delay="3">
+              <div class="arch-layer-label">TẦNG 01 · ODOO ONLINE (EDU-RUNGBEAUTY · ODOO 20.0+e)</div>
+              <div class="arch-row">
+                <div class="arch-node">
+                  <div class="arch-node-tag">Channel &amp; AI</div>
+                  <div class="arch-node-title">Website &amp; AI Bot</div>
+                  <div class="arch-node-sub">/shop · ai.agent ID 7</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node">
+                  <div class="arch-node-tag">Pipeline</div>
+                  <div class="arch-node-title">CRM</div>
+                  <div class="arch-node-sub">4 giai đoạn · 5 Opp</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node">
+                  <div class="arch-node-tag">Commercial</div>
+                  <div class="arch-node-title">Sales &amp; eCom</div>
+                  <div class="arch-node-sub">18 SKU · Mã RUNG10</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node">
+                  <div class="arch-node-tag">Warehouse</div>
+                  <div class="arch-node-title">Inventory</div>
+                  <div class="arch-node-sub">Lô / HSD · FEFO</div>
+                </div>
+                <div class="arch-arrow">↔</div>
+                <div class="arch-node">
+                  <div class="arch-node-tag">Procurement</div>
+                  <div class="arch-node-title">Purchase</div>
+                  <div class="arch-node-sub">PO · Backorder · 3-Way</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node">
+                  <div class="arch-node-tag">Finance</div>
+                  <div class="arch-node-title">Accounting</div>
+                  <div class="arch-node-sub">TT200 · AR/AP · P&amp;L</div>
+                </div>
+              </div>
+
+              <div class="arch-bridge-bar">
+                <div class="arch-bridge-line"></div>
+                <div class="arch-bridge-pill">Python XML-RPC API · odoo_connector.py · 08 bảng chuẩn hóa (CSV / XLSX)</div>
+                <div class="arch-bridge-line"></div>
+              </div>
+
+              <div class="arch-row-bi">
+                <div class="arch-node">
+                  <div class="arch-node-tag">TẦNG 02A · WEB ANALYTICS &amp; ML</div>
+                  <div class="arch-node-title">Streamlit Web BI (6 tab) + ML Engine</div>
+                  <div class="arch-node-sub">Plotly tương tác · TF-IDF Recommender · Ridge Regression &amp; ROP</div>
+                </div>
+                <div class="arch-node">
+                  <div class="arch-node-tag">TẦNG 02B · ENTERPRISE BI</div>
+                  <div class="arch-node-title">Power BI Desktop · Star Schema</div>
+                  <div class="arch-node-sub">pbi_odoo_live.py · 5 quan hệ 1–nhiều · 24 công thức DAX</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bridges-grid" data-anim="fade-up" data-delay="4">
+              <div class="bridge-item">
+                <div class="bridge-num">01</div>
+                <div class="bridge-title">Website / AI Bot → CRM</div>
+                <div class="bridge-desc">Form liên hệ hoặc AI Tư vấn Da tự động sinh Lead <span class="code-inline">New</span> gắn nhóm Bán hàng.</div>
+              </div>
+              <div class="bridge-item">
+                <div class="bridge-num">02</div>
+                <div class="bridge-title">CRM → Sales</div>
+                <div class="bridge-desc"><span class="code-inline">New Quotation</span> kế thừa thông tin khách và tự cập nhật <span class="code-inline">Won</span> khi chốt đơn.</div>
+              </div>
+              <div class="bridge-item">
+                <div class="bridge-num">03</div>
+                <div class="bridge-title">PO / SO → Inventory</div>
+                <div class="bridge-desc">Xác nhận PO sinh <span class="code-inline">WH/IN</span>; xác nhận SO sinh <span class="code-inline">WH/OUT</span> giữ chỗ đúng lô FEFO.</div>
+              </div>
+              <div class="bridge-item">
+                <div class="bridge-num">04</div>
+                <div class="bridge-title">Inventory → AP</div>
+                <div class="bridge-desc"><span class="code-inline">Received qty</span> &amp; 3-Way Matching đảm bảo chỉ thanh toán hàng đạt chuẩn.</div>
+              </div>
+              <div class="bridge-item">
+                <div class="bridge-num">05</div>
+                <div class="bridge-title">Inventory → GL / AR</div>
+                <div class="bridge-desc"><span class="code-inline">Delivered qty</span> &amp; định giá Automated đồng bộ TK <span class="code-inline">511/632/156/811</span>.</div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot">
+            <span class="mono-label">NHÓM 10 · UIT — KHOA HTTT</span>
+            <span class="mono-label bright">03 / 12</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 04: PURCHASE MODULE (LIGHT)
+           ========================================= -->
+      <section class="slide slide-light" data-title="Mua hàng (Purchase)" data-notes="[2:10 – 3:00 · 50s] Phân hệ Mua hàng quản lý 2 NCC L'Oréal Việt Nam và Bioderma VN. Xác nhận PO tự sinh phiếu nhập WH/IN sang Kho. Ngoại lệ giao thiếu đã được kiểm chứng với P00002 nhận 19/22 và tách Backorder chờ 3 sản phẩm. Về tài chính, 3-Way Matching và chính sách On received quantities đảm bảo khớp cả PO, phiếu nhập và hóa đơn NCC trước khi chi tiền.">
+        <div class="slide-inner">
+          <header class="slide-chrome" data-anim="fade-in" data-delay="0">
+            <span class="mono-label bright">RỪNG BEAUTY · ODOO ERP (IS336.R13)</span>
+            <span class="mono-label">PHÂN HỆ 01 · MUA HÀNG (PURCHASE)</span>
+          </header>
+
+          <div class="slide-body">
+            <div class="heading-block">
+              <div class="kicker" data-anim="fade-up" data-delay="1">QUY TRÌNH MUA HÀNG &amp; ĐỐI CHIẾU 3 CHIỀU</div>
+              <div class="rule-coral" data-anim="fade-in" data-delay="1"></div>
+              <h2 class="h2-slide" data-anim="fade-up" data-delay="2">Tự động nhập kho, tách Backorder &amp; <em>3-Way Matching</em></h2>
+            </div>
+
+            <div class="split-module">
+              <div data-anim="fade-up" data-delay="3">
+                <ul class="em-list compact">
+                  <li><span><strong>Nhà cung cấp chuẩn hóa:</strong> Quản lý 02 NCC thực tế (L'Oréal Việt Nam, Bioderma VN) kèm bảng giá nhập &amp; thời gian giao dự kiến (<span class="code-inline">product.supplierinfo</span>).</span></li>
+                  <li><span><strong>Liên thông Kho tức thời:</strong> Xác nhận đơn mua (<span class="code-inline">PO</span>) tự động sinh phiếu nhập <span class="code-inline">WH/IN [Ready]</span> cho thủ kho.</span></li>
+                  <li><span><strong>Ngoại lệ giao thiếu (Backorder):</strong> Đơn <span class="code-inline">P00002</span> nhận 19/22 qua <span class="code-inline">WH/IN/00003</span> → tự tách phiếu chờ giao bù <span class="code-inline">WH/IN/00004</span> (SL: 3).</span></li>
+                  <li><span><strong>Kiểm soát thanh toán 3 chiều:</strong> Áp dụng <em>On received quantities</em> — chỉ Post Vendor Bill khi khớp PO, WH/IN và hóa đơn NCC.</span></li>
+                </ul>
+
+                <div class="metric-strip">
+                  <div class="metric-line">
+                    <span class="m-key">Đơn P00001 (Nhận đủ)</span>
+                    <span class="m-val">16.830.000 ₫ · BILL/2026/11/0001 (Đã chi)</span>
+                  </div>
+                  <div class="metric-line">
+                    <span class="m-key">Đơn P00002 (Partial)</span>
+                    <span class="m-val">15.004.000 ₫ · WH/IN/00003 &amp; 00004</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="media-col" data-anim="fade-up" data-delay="4">
+                <div class="media-frame">
+                  <div class="media-box svg-mat zoomable" style="height: 396px;" data-zoom-src="assets/04_BPMN_MuaHang_Purchase_RungBeauty.svg" data-zoom-caption="Sơ đồ BPMN 2.0 — Quy trình Mua hàng (Purchase)">
+                    <img src="assets/04_BPMN_MuaHang_Purchase_RungBeauty.svg" alt="BPMN 2.0 Quy trình Mua hàng" />
+                  </div>
+                  <div class="media-caption">
+                    <span>SƠ ĐỒ BPMN 2.0 — MUA HÀNG</span>
+                    <span class="zoom-hint">[ CLICK PHÓNG TO ]</span>
+                  </div>
+                </div>
+
+                <div class="shots-2up">
+                  <div class="media-frame">
+                    <div class="media-box shot-mat zoomable" style="height: 292px;" data-zoom-src="assets/3_2_1_po_p00002.png" data-zoom-caption="Đơn mua hàng P00002 — Partially Received (2 phiếu nhập kho)">
+                      <img src="assets/3_2_1_po_p00002.png" alt="Đơn mua hàng P00002" />
+                    </div>
+                    <div class="media-caption">
+                      <span>P00002 · PARTIALLY RECEIVED</span>
+                    </div>
+                  </div>
+                  <div class="media-frame">
+                    <div class="media-box shot-mat zoomable" style="height: 292px;" data-zoom-src="assets/3_2_2_bill_3way.png" data-zoom-caption="Hóa đơn nhà cung cấp BILL/2026/11/0001 — Đã thanh toán qua Ngân hàng">
+                      <img src="assets/3_2_2_bill_3way.png" alt="Vendor Bill 3-Way Matching" />
+                    </div>
+                    <div class="media-caption">
+                      <span>BILL/2026/11/0001 · PAID</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot">
+            <span class="mono-label">NHÓM 10 · UIT — KHOA HTTT</span>
+            <span class="mono-label bright">04 / 12</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 05: INVENTORY & FEFO (DARK)
+           ========================================= -->
+      <section class="slide slide-dark" data-title="Kho bãi & FEFO" data-notes="[3:00 – 4:00 · 60s] Đây là điểm khác biệt lớn nhất của ngành mỹ phẩm: toàn bộ 18 SKU đều bật Tracking By Lots và áp dụng chiến lược xuất kho FEFO. Nhóm tách riêng WH/Stock cho hàng chuẩn và WH/Xa-Date cho lô cận hạn, đồng thời xử lý ngoại lệ vỡ hỏng bằng phiếu Scrap SP/00002 tự hạch toán tổn thất vào TK 811/156.">
+        <div class="slide-inner">
+          <header class="slide-chrome" data-anim="fade-in" data-delay="0">
+            <span class="mono-label bright">RỪNG BEAUTY · ODOO ERP (IS336.R13)</span>
+            <span class="mono-label">PHÂN HỆ 02 · QUẢN LÝ KHO (INVENTORY)</span>
+          </header>
+
+          <div class="slide-body">
+            <div class="heading-block">
+              <div class="kicker" data-anim="fade-up" data-delay="1">ĐẶC THÙ MỸ PHẨM · LÔ &amp; HẠN SỬ DỤNG</div>
+              <div class="rule-coral" data-anim="fade-in" data-delay="1"></div>
+              <h2 class="h2-slide" data-anim="fade-up" data-delay="2">Xuất kho tự động <em>FEFO</em>, Kho xả date &amp; Hủy hàng lỗi</h2>
+            </div>
+
+            <div class="split-inventory">
+              <div data-anim="fade-up" data-delay="3">
+                <ul class="em-list compact">
+                  <li><span><strong>Kiểm soát 100% theo Lô &amp; HSD:</strong> Toàn bộ 18 SKU bật <span class="code-inline">Tracking: By Lots</span>; nhóm sản phẩm <em>Mỹ phẩm</em> áp dụng <span class="code-inline">Removal Strategy = FEFO</span>.</span></li>
+                  <li><span><strong>Tách vị trí kho rõ ràng:</strong> <span class="code-inline">WH/Stock</span> (hàng tiêu chuẩn) và <span class="code-inline">WH/Xa-Date</span> (xả hàng cận hạn) — đã demo điều chuyển <span class="code-inline">WH/INT/00001</span> (2 SP lô <span class="code-inline">LOT-B5-202608</span>).</span></li>
+                  <li><span><strong>Xử lý hàng hỏng (Scrap):</strong> Quản lý duyệt phiếu hủy <span class="code-inline">SP/00002</span> (1 chai vỡ, đích danh mã lô) → trừ tồn &amp; tự hạch toán tổn thất <span class="code-inline">TK 811 / 156</span>.</span></li>
+                  <li><span><strong>Chống Overselling thời gian thực:</strong> <span class="code-inline">stock.quant</span> khóa giữ chỗ ngay khi xác nhận SO theo đúng lô hết hạn trước.</span></li>
+                </ul>
+
+                <div class="metric-strip">
+                  <div class="metric-line">
+                    <span class="m-key">Chiến lược xuất</span>
+                    <span class="m-val">FEFO (First Expired, First Out)</span>
+                  </div>
+                  <div class="metric-line">
+                    <span class="m-key">Vị trí kho nội bộ</span>
+                    <span class="m-val">WH/Stock &amp; WH/Xa-Date</span>
+                  </div>
+                  <div class="metric-line">
+                    <span class="m-key">Ngoại lệ đã demo</span>
+                    <span class="m-val">SP/00002 (Scrap) · WH/INT/00001</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="media-col" data-anim="fade-up" data-delay="4">
+                <div class="media-frame">
+                  <div class="media-box svg-mat zoomable" style="height: 382px;" data-zoom-src="assets/03_BPMN_QuanLyKho_GopChung_RungBeauty.svg" data-zoom-caption="Sơ đồ BPMN 2.0 — Quy trình Quản lý Kho (Nhập kho & Xuất kho FEFO)">
+                    <img src="assets/03_BPMN_QuanLyKho_GopChung_RungBeauty.svg" alt="BPMN 2.0 Quy trình Quản lý Kho FEFO" />
+                  </div>
+                  <div class="media-caption">
+                    <span>SƠ ĐỒ BPMN 2.0 — NHẬP KHO &amp; XUẤT KHO FEFO</span>
+                    <span class="zoom-hint">[ CLICK PHÓNG TO ]</span>
+                  </div>
+                </div>
+
+                <div class="shots-3up">
+                  <div class="media-frame">
+                    <div class="media-box shot-mat zoomable" style="height: 248px;" data-zoom-src="assets/3_3_1_fefo_category.png" data-zoom-caption="Cấu hình nhóm sản phẩm 'Mỹ phẩm' áp dụng chiến lược FEFO">
+                      <img src="assets/3_3_1_fefo_category.png" alt="Cấu hình FEFO" />
+                    </div>
+                    <div class="media-caption"><span>CẤU HÌNH FEFO</span></div>
+                  </div>
+                  <div class="media-frame">
+                    <div class="media-box shot-mat zoomable" style="height: 248px;" data-zoom-src="assets/3_3_2_stock_lots.png" data-zoom-caption="Báo cáo tồn kho chi tiết theo Lô tại WH/Stock và WH/Xa-Date">
+                      <img src="assets/3_3_2_stock_lots.png" alt="Tồn kho theo Lô và Xả date" />
+                    </div>
+                    <div class="media-caption"><span>TỒN KHO LÔ &amp; XẢ DATE</span></div>
+                  </div>
+                  <div class="media-frame">
+                    <div class="media-box shot-mat zoomable" style="height: 248px;" data-zoom-src="assets/3_3_3_scrap_transfer.png" data-zoom-caption="Phiếu xuất hủy hàng lỗi (Scrap) SP/00002 đã hoàn tất">
+                      <img src="assets/3_3_3_scrap_transfer.png" alt="Phiếu Scrap SP/00002" />
+                    </div>
+                    <div class="media-caption"><span>PHIẾU SCRAP SP/00002</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot">
+            <span class="mono-label">NHÓM 10 · UIT — KHOA HTTT</span>
+            <span class="mono-label bright">05 / 12</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 06: SALES & ECOMMERCE (LIGHT)
+           ========================================= -->
+      <section class="slide slide-light" data-title="Bán hàng & eCommerce" data-notes="[4:00 – 4:50 · 50s] Trên gian hàng trực tuyến /shop, nhóm đã hoàn thiện 18/18 hình ảnh studio đồng bộ, chia 6 danh mục Chăm sóc da, có Wishlist, Compare và mã khuyến mãi RUNG10. Website tự chặn đặt hàng khi hết tồn để chống overselling và đẩy thẳng đơn về kho giữ chỗ đúng lô FEFO.">
+        <div class="slide-inner">
+          <header class="slide-chrome" data-anim="fade-in" data-delay="0">
+            <span class="mono-label bright">RỪNG BEAUTY · ODOO ERP (IS336.R13)</span>
+            <span class="mono-label">PHÂN HỆ 03 · BÁN HÀNG &amp; ECOMMERCE</span>
+          </header>
+
+          <div class="slide-body">
+            <div class="heading-block">
+              <div class="kicker" data-anim="fade-up" data-delay="1">BÁN HÀNG ĐA KÊNH &amp; GIAN HÀNG /SHOP</div>
+              <div class="rule-coral" data-anim="fade-in" data-delay="1"></div>
+              <h2 class="h2-slide" data-anim="fade-up" data-delay="2">Website trực tuyến <em>18 SKU</em> &amp; đồng bộ tồn giữ chỗ</h2>
+            </div>
+
+            <div class="split-module">
+              <div data-anim="fade-up" data-delay="3">
+                <ul class="em-list compact">
+                  <li><span><strong>Gian hàng đồng bộ:</strong> Hoàn thiện <span class="code-inline">/shop</span> &amp; <span class="code-inline">/chinh-sach</span> với <strong>18/18 ảnh studio</strong>, 6 danh mục Chăm sóc da, Wishlist, Compare &amp; lọc theo loại da.</span></li>
+                  <li><span><strong>Chính sách khuyến mãi &amp; vận chuyển:</strong> Mã <span class="code-inline">RUNG10</span> giảm 10% đơn ≥ 500.000 ₫; giao tiêu chuẩn 30k (freeship ≥ 1.000.000 ₫), hỏa tốc 50k.</span></li>
+                  <li><span><strong>Kiểm soát tồn tự động:</strong> Website chặn đặt khi hết hàng <em>(Out-of-Stock)</em>; xác nhận SO tự sinh lệnh giao <span class="code-inline">WH/OUT</span> giữ chỗ lô FEFO.</span></li>
+                  <li><span><strong>Đa kênh trên một màn hình:</strong> Phân biệt rõ nguồn đơn Website (<span class="code-inline">website_id</span>), CRM (<span class="code-inline">opportunity_id</span>) hay thủ công.</span></li>
+                </ul>
+
+                <div class="metric-strip">
+                  <div class="metric-line">
+                    <span class="m-key">S00001 (Bán trực tiếp)</span>
+                    <span class="m-val">5.225.000 ₫</span>
+                  </div>
+                  <div class="metric-line">
+                    <span class="m-key">S00002 (Website + RUNG10)</span>
+                    <span class="m-val">973.500 ₫</span>
+                  </div>
+                  <div class="metric-line">
+                    <span class="m-key">S00003 (Chốt từ CRM)</span>
+                    <span class="m-val">1.463.000 ₫</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="media-col" data-anim="fade-up" data-delay="4">
+                <div class="media-frame">
+                  <div class="media-box svg-mat zoomable" style="height: 398px;" data-zoom-src="assets/02_BPMN_BanHang_Sales_RungBeauty.svg" data-zoom-caption="Sơ đồ BPMN 2.0 — Quy trình Bán hàng đa kênh & eCommerce">
+                    <img src="assets/02_BPMN_BanHang_Sales_RungBeauty.svg" alt="BPMN 2.0 Quy trình Bán hàng" />
+                  </div>
+                  <div class="media-caption">
+                    <span>SƠ ĐỒ BPMN 2.0 — BÁN HÀNG &amp; ECOMMERCE</span>
+                    <span class="zoom-hint">[ CLICK PHÓNG TO ]</span>
+                  </div>
+                </div>
+
+                <div class="shots-2up">
+                  <div class="media-frame">
+                    <div class="media-box shot-light zoomable" style="height: 290px;" data-zoom-src="assets/3_4_1_website_shop.png" data-zoom-caption="Giao diện cửa hàng trực tuyến /shop của Rừng Beauty (18 SKU)">
+                      <img src="assets/3_4_1_website_shop.png" alt="Cửa hàng trực tuyến Rừng Beauty" />
+                    </div>
+                    <div class="media-caption"><span>CỬA HÀNG /SHOP · 18 SKU</span></div>
+                  </div>
+                  <div class="media-frame">
+                    <div class="media-box shot-mat zoomable" style="height: 290px;" data-zoom-src="assets/3_4_2_so_website.png" data-zoom-caption="Đơn bán hàng S00002 từ kênh Website áp dụng mã giảm giá RUNG10">
+                      <img src="assets/3_4_2_so_website.png" alt="Đơn bán hàng S00002 Website" />
+                    </div>
+                    <div class="media-caption"><span>S00002 · WEBSITE + MÃ RUNG10</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot">
+            <span class="mono-label">NHÓM 10 · UIT — KHOA HTTT</span>
+            <span class="mono-label bright">06 / 12</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 07: CRM & AI LIVECHAT AGENT (DARK)
+           ========================================= -->
+      <section class="slide slide-dark" data-title="CRM & AI LiveChat" data-notes="[4:50 – 5:45 · 55s] Ngoài chatbot kịch bản 7 bước, nhóm nâng cấp lên Rừng Beauty AI Tư vấn Da (ai.agent ID 7) chạy ngay trên Live Chat Website. Trợ lý đọc cơ sở tri thức 18 SKU, gọi kỹ năng Search Database để báo đúng giá/tồn thật và gọi Create Lead để chuyển khách thành Opportunity trong CRM Pipeline.">
+        <div class="slide-inner">
+          <header class="slide-chrome" data-anim="fade-in" data-delay="0">
+            <span class="mono-label bright">RỪNG BEAUTY · ODOO ERP (IS336.R13)</span>
+            <span class="mono-label">PHÂN HỆ 04 · CRM &amp; AI LIVECHAT</span>
+          </header>
+
+          <div class="slide-body">
+            <div class="heading-block">
+              <div class="kicker" data-anim="fade-up" data-delay="1">TỰ ĐỘNG HÓA TƯ VẤN &amp; CHUYỂN ĐỔI LEAD</div>
+              <div class="rule-coral" data-anim="fade-in" data-delay="1"></div>
+              <h2 class="h2-slide" data-anim="fade-up" data-delay="2">Trợ lý <em>AI Tư vấn Da</em> nối thẳng Pipeline CRM</h2>
+            </div>
+
+            <div class="split-module">
+              <div data-anim="fade-up" data-delay="3">
+                <ul class="em-list compact">
+                  <li><span><strong>Rừng Beauty AI Tư vấn Da (<span class="code-inline">ai.agent</span>):</strong> Nhúng trực tiếp trên Live Chat <span class="code-inline">/shop</span>, sử dụng <span class="code-inline">RungBeauty_AI_Knowledge_Base.txt</span> (18 SKU, giá sau VAT, loại da, chính sách FEFO) chống bịa thông tin.</span></li>
+                  <li><span><strong>2 kỹ năng gốc trên Odoo 20.0:</strong> <span class="code-inline">Search Database</span> tra cứu sản phẩm/giá thật và <span class="code-inline">Create Lead (Livechat)</span> chuyển hội thoại thành Lead mới.</span></li>
+                  <li><span><strong>Pipeline 4 giai đoạn:</strong> <span class="code-inline">New → Qualified → Proposition → Won</span> đang quản lý 05 Opportunity thực tế.</span></li>
+                  <li><span><strong>Chuyển đổi khép kín:</strong> Demo Opportunity #1 (Trần Thảo Vy) → <span class="code-inline">New Quotation</span> → <span class="code-inline">S00003</span> (1.463.000 ₫) tự chuyển <span class="code-inline">Won</span>.</span></li>
+                </ul>
+
+                <div class="metric-strip">
+                  <div class="metric-line">
+                    <span class="m-key">Kênh tiếp nhận</span>
+                    <span class="m-val">Rừng Beauty Support (URL '/')</span>
+                  </div>
+                  <div class="metric-line">
+                    <span class="m-key">Chống xung đột bot</span>
+                    <span class="m-val">AI Agent tiếp nhận 100% chat mới</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="media-col" data-anim="fade-up" data-delay="4">
+                <div class="media-frame">
+                  <div class="media-box svg-mat zoomable" style="height: 368px;" data-zoom-src="assets/01_BPMN_CRM_RungBeauty.svg" data-zoom-caption="Sơ đồ BPMN 2.0 — Quy trình CRM & Chatbox Tư vấn">
+                    <img src="assets/01_BPMN_CRM_RungBeauty.svg" alt="BPMN 2.0 Quy trình CRM" />
+                  </div>
+                  <div class="media-caption">
+                    <span>SƠ ĐỒ BPMN 2.0 — CRM &amp; CHATBOT</span>
+                    <span class="zoom-hint">[ CLICK PHÓNG TO ]</span>
+                  </div>
+                </div>
+
+                <div class="shots-2up crm-ratio">
+                  <div class="media-frame">
+                    <div class="media-box shot-light zoomable" style="height: 318px;" data-zoom-src="assets/3_5_3_ai_agent_livechat.png" data-zoom-caption="Trợ lý Rừng Beauty AI Tư vấn Da phản hồi theo loại da và ngân sách trên /shop">
+                      <img src="assets/3_5_3_ai_agent_livechat.png" alt="AI Agent LiveChat Tư vấn Da" />
+                    </div>
+                    <div class="media-caption"><span>AI AGENT TƯ VẤN DA · /SHOP</span></div>
+                  </div>
+                  <div class="media-frame">
+                    <div class="media-box shot-mat zoomable" style="height: 318px;" data-zoom-src="assets/3_5_2_crm_pipeline.png" data-zoom-caption="Bảng Kanban CRM Pipeline với 5 Opportunity trên 4 giai đoạn">
+                      <img src="assets/3_5_2_crm_pipeline.png" alt="CRM Kanban Pipeline" />
+                    </div>
+                    <div class="media-caption"><span>KANBAN CRM · 5 OPPORTUNITY</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot">
+            <span class="mono-label">NHÓM 10 · UIT — KHOA HTTT</span>
+            <span class="mono-label bright">07 / 12</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 08: ACCOUNTING (LIGHT)
+           ========================================= -->
+      <section class="slide slide-light" data-title="Tài chính Kế toán" data-notes="[5:45 – 6:30 · 45s] Phân hệ Kế toán vận hành theo Thông tư 200 với định giá kho Automated: mỗi khi xuất giao hay hủy hàng, sổ kế toán tự ghi nhận giá vốn 632, tồn kho 156 hay tổn thất 811. Hệ thống hiện đã vào sổ 4 hóa đơn, ghi nhận thanh toán PAY00001–00003 và giữ mở INV/00003 để minh họa báo cáo Aged Receivable cùng P&amp;L tức thời.">
+        <div class="slide-inner">
+          <header class="slide-chrome" data-anim="fade-in" data-delay="0">
+            <span class="mono-label bright">RỪNG BEAUTY · ODOO ERP (IS336.R13)</span>
+            <span class="mono-label">PHÂN HỆ 05 · TÀI CHÍNH KẾ TOÁN</span>
+          </header>
+
+          <div class="slide-body">
+            <div class="heading-block">
+              <div class="kicker" data-anim="fade-up" data-delay="1">CHẾ ĐỘ KẾ TOÁN THÔNG TƯ 200</div>
+              <div class="rule-coral" data-anim="fade-in" data-delay="1"></div>
+              <h2 class="h2-slide" data-anim="fade-up" data-delay="2">Hạch toán tự động <em>AR / AP</em> &amp; Báo cáo Lãi Lỗ</h2>
+            </div>
+
+            <div class="split-module">
+              <div data-anim="fade-up" data-delay="3">
+                <ul class="em-list compact">
+                  <li><span><strong>Định giá kho Automated:</strong> Tự động ghi sổ Doanh thu (<span class="code-inline">TK 511</span>), Giá vốn (<span class="code-inline">TK 632</span>), Tồn kho (<span class="code-inline">TK 156</span>), Tổn thất hủy hàng (<span class="code-inline">TK 811</span>) và Công nợ (<span class="code-inline">131 / 331</span>).</span></li>
+                  <li><span><strong>04 chứng từ đã vào sổ:</strong> <span class="code-inline">INV/00001</span> (4.180.000 ₫), <span class="code-inline">INV/00002</span> (973.500 ₫), <span class="code-inline">INV/00003</span> (1.463.000 ₫ chưa thu — theo dõi tuổi nợ), <span class="code-inline">BILL/0001</span> (16.830.000 ₫).</span></li>
+                  <li><span><strong>Quản trị dòng tiền:</strong> Đối soát thu COD / chi NCC qua <span class="code-inline">PAY00001–00003</span>, xuất tức thời <em>Aged Receivable</em> &amp; <em>Profit &amp; Loss</em>.</span></li>
+                  <li><span><strong>Kiểm soát nội bộ:</strong> Thiết lập ngày khóa sổ kỳ kế toán (<span class="code-inline">Lock Date</span>) chống chỉnh sửa ngược kỳ sau chốt sổ.</span></li>
+                </ul>
+
+                <div class="metric-strip">
+                  <div class="metric-line">
+                    <span class="m-key">Thanh toán ngân hàng</span>
+                    <span class="m-val">PAY00001 · PAY00002 · PAY00003</span>
+                  </div>
+                  <div class="metric-line">
+                    <span class="m-key">Nợ phải thu mở (AR)</span>
+                    <span class="m-val">Trần Thảo Vy · 1.463.000 ₫</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="media-col" data-anim="fade-up" data-delay="4">
+                <div class="media-frame">
+                  <div class="media-box svg-mat zoomable" style="height: 396px;" data-zoom-src="assets/05_BPMN_KeToan_Accounting_RungBeauty.svg" data-zoom-caption="Sơ đồ BPMN 2.0 — Quy trình Tài chính Kế toán (Accounting)">
+                    <img src="assets/05_BPMN_KeToan_Accounting_RungBeauty.svg" alt="BPMN 2.0 Quy trình Kế toán" />
+                  </div>
+                  <div class="media-caption">
+                    <span>SƠ ĐỒ BPMN 2.0 — TÀI CHÍNH KẾ TOÁN</span>
+                    <span class="zoom-hint">[ CLICK PHÓNG TO ]</span>
+                  </div>
+                </div>
+
+                <div class="shots-2up">
+                  <div class="media-frame">
+                    <div class="media-box shot-mat zoomable" style="height: 292px;" data-zoom-src="assets/3_6_2_accounting_report.png" data-zoom-caption="Báo cáo Tuổi nợ phải thu (Aged Receivable — Trần Thảo Vy 1.463.000 ₫)">
+                      <img src="assets/3_6_2_accounting_report.png" alt="Báo cáo Tuổi nợ phải thu" />
+                    </div>
+                    <div class="media-caption"><span>TUỔI NỢ PHẢI THU · AR</span></div>
+                  </div>
+                  <div class="media-frame">
+                    <div class="media-box shot-mat zoomable" style="height: 292px;" data-zoom-src="assets/3_6_3_accounting_pl.png" data-zoom-caption="Báo cáo Lãi và Lỗ (Profit & Loss) trên Odoo Kế toán">
+                      <img src="assets/3_6_3_accounting_pl.png" alt="Báo cáo Profit and Loss" />
+                    </div>
+                    <div class="media-caption"><span>BÁO CÁO LÃI VÀ LỖ · P&amp;L</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot">
+            <span class="mono-label">NHÓM 10 · UIT — KHOA HTTT</span>
+            <span class="mono-label bright">08 / 12</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 09: WEB BI & POWER BI (DARK)
+           ========================================= -->
+      <section class="slide slide-dark" data-title="Web BI & Power BI" data-notes="[6:30 – 7:20 · 50s] Để phục vụ quản trị điều hành, nhóm xây dựng song song Web BI Dashboard bằng Streamlit + Plotly và bộ mô hình Power BI Desktop. Tất cả dữ liệu đều được odoo_connector.py trích xuất tự động từ Odoo Online qua XML-RPC API, chuẩn hóa thành 8 bảng sạch và hỗ trợ 24 công thức DAX.">
+        <div class="slide-inner">
+          <header class="slide-chrome" data-anim="fade-in" data-delay="0">
+            <span class="mono-label bright">RỪNG BEAUTY · ODOO ERP (IS336.R13)</span>
+            <span class="mono-label">MỞ RỘNG 01 · BUSINESS INTELLIGENCE</span>
+          </header>
+
+          <div class="slide-body">
+            <div class="heading-block">
+              <div class="kicker" data-anim="fade-up" data-delay="1">PHÂN TÍCH ĐIỀU HÀNH THỜI GIAN THỰC</div>
+              <div class="rule-coral" data-anim="fade-in" data-delay="1"></div>
+              <h2 class="h2-slide" data-anim="fade-up" data-delay="2">Đồng bộ Live <em>XML-RPC</em> lên Web BI &amp; Power BI</h2>
+            </div>
+
+            <div class="split-bi">
+              <div data-anim="fade-up" data-delay="3">
+                <div class="stat-row" style="margin-bottom: 34px;">
+                  <div class="grove-stat">
+                    <div class="grove-stat-val">08</div>
+                    <div class="grove-stat-label">Bảng dữ liệu<br />chuẩn hóa</div>
+                  </div>
+                  <div class="grove-stat">
+                    <div class="grove-stat-val">06</div>
+                    <div class="grove-stat-label">Tab Web BI<br />tương tác</div>
+                  </div>
+                  <div class="grove-stat">
+                    <div class="grove-stat-val">24</div>
+                    <div class="grove-stat-label">Công thức<br />Power BI DAX</div>
+                  </div>
+                </div>
+
+                <ul class="em-list compact">
+                  <li><span><strong>Odoo Data Connector (<span class="code-inline">odoo_connector.py</span>):</strong> Vượt giới hạn SaaS không mở cổng PostgreSQL, đồng bộ Live qua XML-RPC sang CSV UTF-8-SIG &amp; Excel đa sheet.</span></li>
+                  <li><span><strong>Web BI Dashboard (Streamlit + Plotly):</strong> 6 tab chuyên sâu (Tổng quan, Bán hàng, Kho FEFO, Mua–Kế toán, CRM, ML) kèm bộ lọc toàn cục và nút Sync Live 1 chạm.</span></li>
+                  <li><span><strong>Power BI Desktop:</strong> Mô hình <strong>Star Schema</strong> (5 quan hệ 1–nhiều), script kết nối trực tiếp <span class="code-inline">pbi_odoo_live.py</span> &amp; <span class="code-inline">DAX_Measures_RungBeauty.dax</span>.</span></li>
+                </ul>
+              </div>
+
+              <div class="media-frame" data-anim="scale-in" data-delay="4">
+                <div class="media-box shot-light zoomable" style="height: 642px;" data-zoom-src="assets/3_7_1_bi_overview.png" data-zoom-caption="Rừng Beauty ERP BI Dashboard (Streamlit + Plotly) — Tab Tổng quan điều hành">
+                  <img src="assets/3_7_1_bi_overview.png" alt="Rừng Beauty Web BI Dashboard" />
+                </div>
+                <div class="media-caption">
+                  <span>RỪNG BEAUTY ERP BI DASHBOARD — TAB TỔNG QUAN ĐIỀU HÀNH</span>
+                  <span class="zoom-hint">[ CLICK PHÓNG TO ]</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot">
+            <span class="mono-label">NHÓM 10 · UIT — KHOA HTTT</span>
+            <span class="mono-label bright">09 / 12</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 10: ML ENGINE (LIGHT)
+           ========================================= -->
+      <section class="slide slide-light" data-title="Học máy (ML Engine)" data-notes="[7:20 – 8:10 · 50s] Mô-đun Học máy giải quyết 2 bài toán thực tiễn của ngành mỹ phẩm: gợi ý bán kèm / ghép routine theo loại da bằng TF-IDF + Cosine Similarity có cộng trọng số ưu tiên xả lô cận date, và dự báo tồn kho 45 ngày bằng Ridge Regression kết hợp ROP, tự gắn cờ tránh nhập dư với hàng đang ở WH/Xa-Date rồi xuất file đề xuất RFQ Excel.">
+        <div class="slide-inner">
+          <header class="slide-chrome" data-anim="fade-in" data-delay="0">
+            <span class="mono-label bright">RỪNG BEAUTY · ODOO ERP (IS336.R13)</span>
+            <span class="mono-label">MỞ RỘNG 02 · MACHINE LEARNING ENGINE</span>
+          </header>
+
+          <div class="slide-body">
+            <div class="heading-block">
+              <div class="kicker" data-anim="fade-up" data-delay="1">HỖ TRỢ RA QUYẾT ĐỊNH BẰNG HỌC MÁY</div>
+              <div class="rule-coral" data-anim="fade-in" data-delay="1"></div>
+              <h2 class="h2-slide" data-anim="fade-up" data-delay="2">Gợi ý Routine <em>ưu tiên FEFO</em> &amp; Dự báo nhập hàng</h2>
+            </div>
+
+            <div class="split-ml">
+              <div data-anim="fade-up" data-delay="3">
+                <div class="section-kicker">01 · CONTENT-BASED RECOMMENDER (TF-IDF + COSINE)</div>
+                <ul class="em-list tight compact">
+                  <li><span>Vector hóa trực tiếp 18 SKU từ Odoo (<span class="code-inline">description_sale</span>, bước skincare, thuộc tính loại da) bằng <span class="code-inline">scikit-learn</span>.</span></li>
+                  <li><span>Cộng trọng số ưu tiên tồn khả dụng &amp; lô cận date (<span class="code-inline">WH/Xa-Date</span> / &lt; 180 ngày) để gợi ý bán kèm và ghép bộ Routine theo ngân sách kèm biên lợi nhuận gộp.</span></li>
+                </ul>
+
+                <div class="sub-block">
+                  <div class="section-kicker">02 · DỰ BÁO 45 NGÀY &amp; KẾ HOẠCH RFQ (RIDGE + ROP)</div>
+                  <ul class="em-list tight compact">
+                    <li><span>Tính <strong>Safety Stock</strong>, <strong>ROP</strong>, mức tồn tối đa và mô phỏng đường tồn kho 45 ngày có biến mùa vụ cuối tuần / Mega Sale.</span></li>
+                    <li><span><strong>Rào chắn FEFO:</strong> Tự gắn cờ <em>“Ưu tiên xả lô cũ”</em> với SKU đang nằm ở <span class="code-inline">WH/Xa-Date</span> (VD: Hyalu B5 30ml) nhằm hạn chế nhập dư.</span></li>
+                    <li><span>Xuất ngay file đề xuất nhập hàng <span class="code-inline">rungbeauty_rfq_proposal.xlsx</span> nạp thẳng cho phân hệ Mua hàng.</span></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="media-frame" data-anim="scale-in" data-delay="4">
+                <div class="media-box shot-light zoomable" style="height: 626px;" data-zoom-src="assets/3_7_2_ml_forecast.png" data-zoom-caption="Mô-đun Học máy (ML) — Dự báo đường tồn kho 45 ngày (Ridge Regression) và đề xuất ROP">
+                  <img src="assets/3_7_2_ml_forecast.png" alt="ML Forecast 45 ngày và ROP" />
+                </div>
+                <div class="media-caption">
+                  <span>MÔ-ĐUN ML — DỰ BÁO TỒN KHO 45 NGÀY &amp; ĐỀ XUẤT NHẬP HÀNG ROP</span>
+                  <span class="zoom-hint">[ CLICK PHÓNG TO ]</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot">
+            <span class="mono-label">NHÓM 10 · UIT — KHOA HTTT</span>
+            <span class="mono-label bright">10 / 12</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 11: CLOUD SAAS, ROADMAP & SECURITY (DARK)
+           ========================================= -->
+      <section class="slide slide-dark" data-title="Triển khai & An ninh" data-notes="[8:10 – 9:05 · 55s] Với quy mô cửa hàng mỹ phẩm nhỏ–vừa chưa có đội IT chuyên trách, mô hình Cloud SaaS trên Odoo Online là lựa chọn tối ưu về chi phí và tốc độ. Lộ trình Agile/Scrum chia 4 Sprint trong 8 tuần. Về bảo mật, nhóm phân tách 5 vai trò theo nguyên tắc tách bạch nhiệm vụ, bật 2FA cho Admin/Kế toán, Audit Trail trên Chatter, khóa sổ kỳ kế toán và backup tự động hằng ngày.">
+        <div class="slide-inner">
+          <header class="slide-chrome" data-anim="fade-in" data-delay="0">
+            <span class="mono-label bright">RỪNG BEAUTY · ODOO ERP (IS336.R13)</span>
+            <span class="mono-label">CHƯƠNG 4 · TRIỂN KHAI &amp; AN NINH</span>
+          </header>
+
+          <div class="slide-body">
+            <div class="heading-block">
+              <div class="kicker" data-anim="fade-up" data-delay="1">HẠ TẦNG, PHƯƠNG PHÁP &amp; KIỂM SOÁT NỘI BỘ</div>
+              <div class="rule-coral" data-anim="fade-in" data-delay="1"></div>
+              <h2 class="h2-slide" data-anim="fade-up" data-delay="2">Mô hình <em>Cloud SaaS</em>, Agile 4 Sprint &amp; Bảo mật đa lớp</h2>
+            </div>
+
+            <div class="split-security">
+              <div data-anim="fade-up" data-delay="3">
+                <div class="section-kicker">MÔ HÌNH TRIỂN KHAI &amp; HẠ TẦNG TỐI THIỂU</div>
+                <ul class="em-list tight compact">
+                  <li><span><strong>Chọn Cloud ERP (Odoo Online):</strong> Chi phí đầu tư ban đầu thấp, không cần IT vận hành 24/7, truy cập mọi lúc qua Web/Mobile.</span></li>
+                  <li><span><strong>Hạ tầng cửa hàng:</strong> 3–4 laptop băng thông rộng, 01 máy in vận đơn nhiệt khổ A6 và 01 máy quét mã vạch 2D phục vụ nhặt lô FEFO.</span></li>
+                </ul>
+
+                <div class="sub-block" style="margin-top: 20px; padding-top: 18px;">
+                  <div class="section-kicker">LỘ TRÌNH AGILE / SCRUM — 8 TUẦN (4 SPRINT)</div>
+                  <div class="sprint-strip">
+                    <div class="sprint-item">
+                      <div class="sprint-id">SPRINT 01</div>
+                      <div class="sprint-desc">Khảo sát, Master Data &amp; cấu hình nền</div>
+                    </div>
+                    <div class="sprint-item">
+                      <div class="sprint-id">SPRINT 02</div>
+                      <div class="sprint-desc">Mua hàng, Kho FEFO &amp; Bán hàng</div>
+                    </div>
+                    <div class="sprint-item">
+                      <div class="sprint-id">SPRINT 03</div>
+                      <div class="sprint-desc">Kế toán, CRM, eCom &amp; AI Bot</div>
+                    </div>
+                    <div class="sprint-item">
+                      <div class="sprint-id">SPRINT 04</div>
+                      <div class="sprint-desc">RBAC, UAT, đào tạo &amp; Go-Live</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sub-block" style="margin-top: 20px; padding-top: 18px;">
+                  <div class="section-kicker">AN TOÀN DỮ LIỆU, AUDIT &amp; BACKUP</div>
+                  <ul class="em-list tight compact">
+                    <li><span><strong>Mật khẩu &amp; 2FA:</strong> Tối thiểu 10 ký tự phức tạp, đổi 90 ngày/lần; bắt buộc <strong>2FA (TOTP)</strong> cho tài khoản Quản trị &amp; Kế toán.</span></li>
+                    <li><span><strong>Audit Trail &amp; Lock Date:</strong> Mọi chứng từ trọng yếu lưu vết tự động trên <em>Chatter</em>; khóa sổ kỳ kế toán chống sửa ngược kỳ.</span></li>
+                    <li><span><strong>Sao lưu dự phòng:</strong> Cloud backup hằng ngày (<strong>RPO ≤ 24h, RTO ≤ 4h</strong>) + tải bản tuần về Drive &amp; dự phòng 4G.</span></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div data-anim="fade-up" data-delay="4">
+                <div class="section-kicker">MA TRẬN PHÂN QUYỀN RBAC (TÁCH BẠCH NHIỆM VỤ)</div>
+                <table class="grove-table" style="margin-bottom: 24px;">
+                  <thead>
+                    <tr>
+                      <th>Vai trò</th>
+                      <th class="center">Sales/CRM</th>
+                      <th class="center">Chat</th>
+                      <th class="center">Mua</th>
+                      <th class="center">Kho</th>
+                      <th class="center">KT</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Quản lý / Admin</td>
+                      <td class="center allow">Full</td>
+                      <td class="center allow">Full</td>
+                      <td class="center allow">Full</td>
+                      <td class="center allow">Full</td>
+                      <td class="center allow">Full</td>
+                    </tr>
+                    <tr>
+                      <td>Bán hàng &amp; CRM</td>
+                      <td class="center allow">All</td>
+                      <td class="center allow">User</td>
+                      <td class="center deny">—</td>
+                      <td class="center deny">—</td>
+                      <td class="center deny">—</td>
+                    </tr>
+                    <tr>
+                      <td>Mua hàng</td>
+                      <td class="center deny">—</td>
+                      <td class="center deny">—</td>
+                      <td class="center allow">User</td>
+                      <td class="center deny">—</td>
+                      <td class="center deny">—</td>
+                    </tr>
+                    <tr>
+                      <td>Thủ kho</td>
+                      <td class="center deny">—</td>
+                      <td class="center deny">—</td>
+                      <td class="center deny">—</td>
+                      <td class="center allow">User</td>
+                      <td class="center deny">—</td>
+                    </tr>
+                    <tr>
+                      <td>Kế toán</td>
+                      <td class="center deny">—</td>
+                      <td class="center deny">—</td>
+                      <td class="center deny">—</td>
+                      <td class="center deny">—</td>
+                      <td class="center allow">Full</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="media-frame">
+                  <div class="media-box shot-mat zoomable" style="height: 368px;" data-zoom-src="assets/4_2_1_users_roles.png" data-zoom-caption="Danh sách 5 tài khoản phân quyền theo vai trò trên edu-rungbeauty.odoo.com">
+                    <img src="assets/4_2_1_users_roles.png" alt="Danh sách 5 tài khoản phân quyền RBAC trên Odoo" />
+                  </div>
+                  <div class="media-caption">
+                    <span>5 TÀI KHOẢN PHÂN QUYỀN THỰC TẾ TRÊN ODOO</span>
+                    <span class="zoom-hint">[ CLICK PHÓNG TO ]</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot">
+            <span class="mono-label">NHÓM 10 · UIT — KHOA HTTT</span>
+            <span class="mono-label bright">11 / 12</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 12: CONCLUSION, TEAM & DEMO HANDOFF (DARK)
+           ========================================= -->
+      <section class="slide slide-dark" data-title="Kết luận & Demo" data-notes="[9:05 – 10:00 · 55s] Tóm tắt 3 bài học lớn nhất của nhóm: làm sạch Master Data từ đầu, hiểu rõ tác động tài chính trong mọi cấu hình kho/mua, và quản lý thay đổi để nhân sự tuân thủ lô FEFO. Cả 5 thành viên đều hoàn thành 100% nhiệm vụ. Xin mời thầy và các bạn cùng bước vào phần Demo trực tiếp trên Odoo ERP, Web BI Dashboard và AI LiveChat!">
+        <div class="slide-inner">
+          <div class="grove-num" aria-hidden="true">12</div>
+
+          <header class="slide-chrome" data-anim="fade-in" data-delay="0">
+            <span class="mono-label bright">RỪNG BEAUTY · ODOO ERP (IS336.R13)</span>
+            <span class="mono-label">CHƯƠNG 5 · KẾT LUẬN &amp; CHUYỂN TIẾP DEMO &nbsp;&nbsp;<span class="coral">12 / 12</span></span>
+          </header>
+
+          <div class="slide-body">
+            <div class="heading-block">
+              <div class="kicker" data-anim="fade-up" data-delay="1">TỔNG KẾT ĐỒ ÁN &amp; PHÂN CÔNG NHÓM 10</div>
+              <div class="rule-coral" data-anim="fade-in" data-delay="1"></div>
+              <h2 class="h1-close" data-anim="fade-up" data-delay="2">Sẵn sàng vận hành <em>thực tế</em> &amp; Demo trực tiếp</h2>
+            </div>
+
+            <div class="split-close">
+              <div data-anim="fade-up" data-delay="3">
+                <div class="section-kicker">YẾU TỐ THÀNH CÔNG (CSF) &amp; BÀI HỌC RÚT RA</div>
+                <ul class="em-list tight compact">
+                  <li><span><strong>Chuẩn hóa Master Data từ đầu:</strong> Bộ mã SKU, nhóm hàng, chính sách giá và đơn vị tính phải sạch tuyệt đối trước khi nạp vào ERP.</span></li>
+                  <li><span><strong>Hiểu rõ luồng tích hợp tài chính:</strong> Một cấu hình nhỏ ở Kho (<em>Automated, FEFO</em>) hay Mua hàng (<em>Received qty</em>) quyết định trực tiếp độ đúng của sổ kế toán.</span></li>
+                  <li><span><strong>Quản lý thay đổi (Change Management):</strong> Đào tạo nhân sự hiểu <em>vì sao</em> cần nhập số lô/HSD thay vì chỉ ép thao tác phần mềm.</span></li>
+                </ul>
+
+                <div class="sub-block">
+                  <div class="section-kicker">HƯỚNG PHÁT TRIỂN TƯƠNG LAI</div>
+                  <ul class="em-list tight compact">
+                    <li><span>Tích hợp API sàn <strong>Shopee / Lazada / TikTok Shop</strong> &amp; webhook đối soát COD từ đơn vị vận chuyển 3PL.</span></li>
+                    <li><span>Mở rộng <strong>AI Tư vấn Da</strong> đa kênh (Facebook, Zalo OA) kèm tra cứu vận đơn &amp; làm giàu tri thức RAG.</span></li>
+                    <li><span>Thanh toán <strong>VietQR / VNPay</strong> tự gạch nợ, lịch làm mới Power BI Service &amp; huấn luyện lại Ridge trên dữ liệu bán thực tế nhiều quý.</span></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div data-anim="fade-up" data-delay="4">
+                <div class="section-kicker">MA TRẬN PHÂN CÔNG &amp; TỶ LỆ HOÀN THÀNH — NHÓM 10</div>
+                <table class="grove-table">
+                  <thead>
+                    <tr>
+                      <th>Thành viên</th>
+                      <th>MSSV</th>
+                      <th>Phụ trách chính</th>
+                      <th style="text-align: right;">Tỷ lệ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Hà Phan Khánh Duy</strong></td>
+                      <td class="mono-cell">24520370</td>
+                      <td>Quản trị Odoo, RBAC/Audit, XML-RPC, Web BI, ML &amp; DAX</td>
+                      <td class="pct-cell">100%</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Đinh Vũ Minh Khôi</strong></td>
+                      <td class="mono-cell">24520857</td>
+                      <td>BPMN &amp; Bán hàng, Website <span class="code-inline">/shop</span> 18 SKU, <span class="code-inline">RUNG10</span></td>
+                      <td class="pct-cell">100%</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Nguyễn Trung Kiên</strong></td>
+                      <td class="mono-cell">24520886</td>
+                      <td>BPMN Kho, Lô/HSD FEFO, <span class="code-inline">WH/Xa-Date</span> &amp; Scrap</td>
+                      <td class="pct-cell">100%</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Đào Trọng Định</strong></td>
+                      <td class="mono-cell">24520304</td>
+                      <td>BPMN Mua hàng &amp; Kế toán, 3-Way Matching, AR/AP &amp; P&amp;L</td>
+                      <td class="pct-cell">100%</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Nguyễn Thành Khang</strong></td>
+                      <td class="mono-cell">24520761</td>
+                      <td>BPMN CRM, AI LiveChat Agent, Báo cáo &amp; Video Demo</td>
+                      <td class="pct-cell">100%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <footer class="close-foot" data-anim="fade-up" data-delay="5">
+            <div class="close-brand">
+              <div class="seal-outer">
+                <div class="seal-inner">
+                  <img src="assets/logo_rungbeauty.png" alt="Logo Rừng Beauty" />
+                </div>
+              </div>
+              <div class="close-thanks">Cảm ơn Thầy và các bạn đã lắng nghe</div>
+            </div>
+            <div class="demo-strip">
+              <span class="coral">DEMO LIVE</span>
+              <span>ODOO ERP · WEB BI DASHBOARD · AI LIVECHAT · Q&amp;A</span>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Minimal Grove Nav Dots (outside stage) -->
+  <nav class="nav-dots" id="navDots" aria-label="Điều hướng slide"></nav>
+
+  <!-- Lightbox Overlay for BPMN SVGs & Screenshots -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Phóng to hình ảnh">
+    <div class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="" />
+    </div>
+    <div class="lightbox-bar">
+      <span id="lightboxCaption"></span>
+      <button class="lightbox-close" id="lightboxClose" type="button">Đóng (ESC)</button>
+    </div>
+  </div>
+
+  <!-- Speaker Notes Drawer (toggle with N) -->
+  <aside class="notes-drawer" id="notesDrawer" aria-label="Ghi chú thuyết trình">
+    <div class="notes-head">
+      <span id="notesTitle">Ghi chú thuyết trình</span>
+      <span>Nhấn N để ẩn/hiện</span>
+    </div>
+    <div class="notes-body" id="notesBody"></div>
+  </aside>
+
+  <script>
+    /* ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       =========================================== */
+    (function () {
+      const STAGE_W = 1920;
+      const STAGE_H = 1080;
+      const STORAGE_KEY = 'rungbeauty_grove_deck_v1';
+
+      if (new URLSearchParams(window.location.search).get('static') === '1') {
+        document.body.classList.add('static-mode');
+      }
+
+      class SlidePresentation {
+        constructor() {
+          this.stage = document.getElementById('deckStage');
+          this.slides = Array.from(document.querySelectorAll('.slide'));
+          this.navDots = document.getElementById('navDots');
+          this.notesDrawer = document.getElementById('notesDrawer');
+          this.notesTitle = document.getElementById('notesTitle');
+          this.notesBody = document.getElementById('notesBody');
+          this.lightbox = document.getElementById('lightbox');
+          this.lightboxImg = document.getElementById('lightboxImg');
+          this.lightboxCaption = document.getElementById('lightboxCaption');
+
+          this.current = 0;
+          this.touchStartX = null;
+          this.editMode = false;
+
+          this.loadSavedContent();
+          this.buildDots();
+          this.setupScale();
+          this.setupKeyboard();
+          this.setupTouch();
+          this.setupLightbox();
+          this.setupInlineEditor();
+
+          const initial = this.parseHash();
+          this.showSlide(initial, false);
+        }
+
+        parseHash() {
+          const m = (window.location.hash || '').match(/^#(\d+)$/);
+          if (m) {
+            const idx = parseInt(m[1], 10) - 1;
+            if (idx >= 0 && idx < this.slides.length) return idx;
+          }
+          return 0;
+        }
+
+        setupScale() {
+          const fit = () => {
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const scale = Math.min(vw / STAGE_W, vh / STAGE_H);
+            const x = Math.round((vw - STAGE_W * scale) / 2);
+            const y = Math.round((vh - STAGE_H * scale) / 2);
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+          };
+          fit();
+          window.addEventListener('resize', fit);
+        }
+
+        buildDots() {
+          this.navDots.innerHTML = '';
+          this.dots = this.slides.map((slide, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nav-dot';
+            btn.title = `${i + 1}. ${slide.dataset.title || 'Slide'}`;
+            btn.setAttribute('aria-label', `Chuyển đến slide ${i + 1}`);
+            btn.addEventListener('click', () => this.showSlide(i, true));
+            this.navDots.appendChild(btn);
+            return btn;
+          });
+        }
+
+        showSlide(index, updateHash = true) {
+          const next = Math.max(0, Math.min(index, this.slides.length - 1));
+          this.current = next;
+
+          this.slides.forEach((slide, i) => {
+            const isActive = i === next;
+            slide.classList.toggle('active', isActive);
+            slide.classList.toggle('visible', isActive);
+          });
+
+          this.dots.forEach((dot, i) => dot.classList.toggle('active', i === next));
+
+          const activeSlide = this.slides[next];
+          document.body.classList.toggle('on-light', activeSlide.classList.contains('slide-light'));
+          this.notesTitle.textContent = `Slide ${next + 1}/${this.slides.length} — ${activeSlide.dataset.title || ''}`;
+          this.notesBody.textContent = activeSlide.dataset.notes || 'Không có ghi chú.';
+
+          if (updateHash) {
+            try { history.replaceState(null, '', `#${next + 1}`); } catch (e) {}
+          }
+        }
+
+        isTypingTarget(el) {
+          return !!(el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)));
+        }
+
+        setupKeyboard() {
+          window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.lightbox.classList.contains('open')) {
+              this.closeLightbox();
+              return;
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+              if (this.editMode) {
+                e.preventDefault();
+                this.exportHtml();
+              }
+              return;
+            }
+            if (this.isTypingTarget(e.target)) return;
+            if (this.lightbox.classList.contains('open')) return;
+
+            switch (e.key) {
+              case 'ArrowRight':
+              case 'ArrowDown':
+              case 'PageDown':
+              case ' ':
+              case 'Spacebar':
+                e.preventDefault();
+                this.showSlide(this.current + 1);
+                break;
+              case 'ArrowLeft':
+              case 'ArrowUp':
+              case 'PageUp':
+                e.preventDefault();
+                this.showSlide(this.current - 1);
+                break;
+              case 'Home':
+                e.preventDefault();
+                this.showSlide(0);
+                break;
+              case 'End':
+                e.preventDefault();
+                this.showSlide(this.slides.length - 1);
+                break;
+              case 'n':
+              case 'N':
+                this.notesDrawer.classList.toggle('open');
+                break;
+              case 'e':
+              case 'E':
+                this.toggleEditMode();
+                break;
+            }
+          });
+
+          window.addEventListener('hashchange', () => {
+            this.showSlide(this.parseHash(), false);
+          });
+        }
+
+        setupTouch() {
+          this.stage.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) this.touchStartX = e.touches[0].clientX;
+          }, { passive: true });
+          this.stage.addEventListener('touchend', (e) => {
+            if (this.touchStartX === null) return;
+            const dx = e.changedTouches[0].clientX - this.touchStartX;
+            this.touchStartX = null;
+            if (Math.abs(dx) > 55) {
+              this.showSlide(this.current + (dx < 0 ? 1 : -1));
+            }
+          }, { passive: true });
+        }
+
+        setupLightbox() {
+          document.querySelectorAll('.zoomable').forEach((box) => {
+            box.addEventListener('click', () => {
+              if (this.editMode) return;
+              const src = box.dataset.zoomSrc || (box.querySelector('img') && box.querySelector('img').getAttribute('src'));
+              if (!src) return;
+              this.lightboxImg.src = src;
+              this.lightboxImg.alt = box.dataset.zoomCaption || '';
+              this.lightboxCaption.textContent = box.dataset.zoomCaption || '';
+              this.lightbox.classList.add('open');
+            });
+          });
+
+          document.getElementById('lightboxClose').addEventListener('click', () => this.closeLightbox());
+          this.lightbox.addEventListener('click', (e) => {
+            if (e.target === this.lightbox) this.closeLightbox();
+          });
+        }
+
+        closeLightbox() {
+          this.lightbox.classList.remove('open');
+          this.lightboxImg.src = '';
+        }
+
+        /* ===========================================
+           INLINE EDITOR (HOTZONE + JS 400MS DELAY)
+           =========================================== */
+        setupInlineEditor() {
+          const hotzone = document.querySelector('.edit-hotzone');
+          const toggleBtn = document.getElementById('editToggle');
+          this.editBtn = toggleBtn;
+          this.editToast = document.getElementById('editToast');
+          let hideTimeout = null;
+
+          toggleBtn.addEventListener('click', () => this.toggleEditMode());
+
+          hotzone.addEventListener('mouseenter', () => {
+            clearTimeout(hideTimeout);
+            toggleBtn.classList.add('show');
+          });
+          hotzone.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => {
+              if (!this.editMode) toggleBtn.classList.remove('show');
+            }, 400);
+          });
+          toggleBtn.addEventListener('mouseenter', () => {
+            clearTimeout(hideTimeout);
+          });
+          toggleBtn.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => {
+              if (!this.editMode) toggleBtn.classList.remove('show');
+            }, 400);
+          });
+          hotzone.addEventListener('click', () => this.toggleEditMode());
+
+          this.stage.addEventListener('input', () => {
+            if (!this.editMode) return;
+            this.saveContent();
+          });
+        }
+
+        toggleEditMode() {
+          this.editMode = !this.editMode;
+          document.body.classList.toggle('edit-mode', this.editMode);
+          this.editBtn.classList.toggle('active', this.editMode);
+          this.editBtn.classList.toggle('show', this.editMode);
+          this.editBtn.textContent = this.editMode ? 'Đang sửa (Ctrl+S lưu)' : 'Sửa chữ (E)';
+
+          const selector = 'h1, h2, h3, p, li, td, th, .kicker, .section-kicker, .mono-label, .grove-stat-label, .grove-stat-val, .m-key, .m-val, .cover-pillar span:last-child, .advisor-name, .cover-team-name, .bridge-title, .bridge-desc, .arch-node-title, .arch-node-sub, .close-thanks';
+          this.stage.querySelectorAll(selector).forEach((el) => {
+            if (this.editMode) el.setAttribute('contenteditable', 'true');
+            else el.removeAttribute('contenteditable');
+          });
+        }
+
+        saveContent() {
+          try {
+            const payload = this.slides.map((s) => s.innerHTML);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            this.flashToast('Đã lưu nháp cục bộ');
+          } catch (e) {}
+        }
+
+        loadSavedContent() {
+          if (new URLSearchParams(window.location.search).get('static') === '1') return;
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const payload = JSON.parse(raw);
+            if (Array.isArray(payload) && payload.length === this.slides.length) {
+              this.slides.forEach((s, i) => { s.innerHTML = payload[i]; });
+            }
+          } catch (e) {}
+        }
+
+        exportHtml() {
+          const clone = document.documentElement.cloneNode(true);
+          clone.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
+          clone.querySelector('body').classList.remove('edit-mode');
+          const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'RungBeauty_ERP_BaoCaoCuoiKy.html';
+          a.click();
+          URL.revokeObjectURL(a.href);
+          this.flashToast('Đã xuất file HTML mới');
+        }
+
+        flashToast(msg) {
+          if (!this.editToast) return;
+          this.editToast.textContent = msg;
+          this.editToast.classList.add('show');
+          clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => this.editToast.classList.remove('show'), 1600);
+        }
+      }
+
+      new SlidePresentation();
+    })();
+  </script>
+</body>
+</html>
