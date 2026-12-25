@@ -1,16 +1,16 @@
-{
-  "synced_at": "2026-12-23 22:12:29",
-  "source_mode": "odoo_mcp_snapshot",
-  "odoo_url": "https://edu-rungbeauty.odoo.com",
-  "excel_path": "data/rungbeauty_bi_data.xlsx",
-  "row_counts": {
-    "sales_orders": 4,
-    "sales_lines": 7,
-    "purchase_orders": 2,
-    "inventory_lots": 20,
-    "inventory_quants": 21,
-    "account_moves": 4,
-    "crm_leads": 5,
-    "products": 25
-  }
+﻿{
+    "synced_at":  "2026-12-25 19:09:38",
+    "source_mode":  "odoo_mcp_snapshot",
+    "odoo_url":  "https://edu-rungbeauty.odoo.com",
+    "excel_path":  "data/rungbeauty_bi_data.xlsx",
+    "row_counts":  {
+                       "sales_orders":  8,
+                       "sales_lines":  19,
+                       "purchase_orders":  2,
+                       "inventory_lots":  20,
+                       "inventory_quants":  20,
+                       "account_moves":  4,
+                       "crm_leads":  6,
+                       "products":  25
+                   }
 }

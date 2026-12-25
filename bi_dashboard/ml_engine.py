@@ -334,15 +334,15 @@ def compute_reorder_plan(
         sl["product_uom_qty"] = pd.to_numeric(sl["product_uom_qty"], errors="coerce").fillna(0.0)
         sold_qty_map = sl.groupby("product_id_id")["product_uom_qty"].sum().to_dict()
 
-    # Deterministic gentle baseline for zero-sales SKUs (so demo shows actionable plan transparently)
+    # Conservative cold-start baseline for zero-sales SKUs (strictly below active sellers)
     step_base_daily = {
-        "7. Kem chống nắng": 0.45,
-        "5. Serum & Tinh chất": 0.40,
-        "2. Rửa mặt": 0.38,
-        "1. Tẩy trang": 0.42,
-        "6. Kem dưỡng & Phục hồi": 0.32,
-        "4. Toner & Cân bằng": 0.28,
-        "3. Tẩy da chết & Mặt nạ": 0.22,
+        "7. Kem chống nắng": 0.08,
+        "5. Serum & Tinh chất": 0.07,
+        "2. Rửa mặt": 0.06,
+        "1. Tẩy trang": 0.06,
+        "6. Kem dưỡng & Phục hồi": 0.05,
+        "4. Toner & Cân bằng": 0.05,
+        "3. Tẩy da chết & Mặt nạ": 0.04,
     }
 
     rows: list[dict[str, Any]] = []
@@ -355,7 +355,7 @@ def compute_reorder_plan(
             raw_daily = sold_qty / observed_days
             data_basis = "Dữ liệu bán thực tế"
         else:
-            raw_daily = step_base_daily.get(str(r["routine_step"]), 0.25)
+            raw_daily = step_base_daily.get(str(r["routine_step"]), 0.05)
             data_basis = "Mức cơ sở (chưa phát sinh đơn)"
 
         adj_daily = round(raw_daily * growth_factor, 3)
