@@ -1,0 +1,146 @@
+// =============================================================================
+// BỘ CÔNG THỨC DAX CHUẨN — RỪNG BEAUTY ERP BI (POWER BI DESKTOP)
+// Dành cho mô hình dữ liệu từ rungbeauty_bi_data.xlsx hoặc pbi_odoo_live.py
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. BÁN HÀNG & LỢI NHUẬN (SALES)
+// -----------------------------------------------------------------------------
+Doanh Thu Xac Nhan (Chua Thue) =
+CALCULATE(
+    SUM(sales_orders[amount_untaxed]),
+    sales_orders[state] IN {"sale", "done"}
+)
+
+Doanh Thu Xac Nhan (Co Thue) =
+CALCULATE(
+    SUM(sales_orders[amount_total]),
+    sales_orders[state] IN {"sale", "done"}
+)
+
+So Don Hang Xac Nhan =
+CALCULATE(
+    DISTINCTCOUNT(sales_orders[id]),
+    sales_orders[state] IN {"sale", "done"}
+)
+
+Gia Tri Don Trung Binh (AOV) =
+DIVIDE([Doanh Thu Xac Nhan (Co Thue)], [So Don Hang Xac Nhan], 0)
+
+Loi Nhuan Gop (Gross Margin) =
+CALCULATE(
+    SUM(sales_orders[margin]),
+    sales_orders[state] IN {"sale", "done"}
+)
+
+Bien Loi Nhuan Gop % =
+DIVIDE([Loi Nhuan Gop (Gross Margin)], [Doanh Thu Xac Nhan (Chua Thue)], 0)
+
+Doanh Thu San Pham (Loai Ship & CK) =
+CALCULATE(
+    SUM(sales_lines[price_subtotal]),
+    sales_lines[is_delivery] = FALSE(),
+    sales_lines[is_discount] = FALSE(),
+    sales_lines[order_state] IN {"sale", "done"}
+)
+
+Ty Le Giao Hang % =
+DIVIDE(
+    CALCULATE(SUM(sales_lines[qty_delivered]), sales_lines[is_delivery] = FALSE(), sales_lines[is_discount] = FALSE()),
+    CALCULATE(SUM(sales_lines[product_uom_qty]), sales_lines[is_delivery] = FALSE(), sales_lines[is_discount] = FALSE()),
+    0
+)
+
+// -----------------------------------------------------------------------------
+// 2. MUA HÀNG (PURCHASE)
+// -----------------------------------------------------------------------------
+Tong Gia Tri PO (Co Thue) =
+CALCULATE(
+    SUM(purchase_orders[amount_total]),
+    purchase_orders[state] IN {"purchase", "done"}
+)
+
+So Don PO Cho Hoa Don (3-Way Match) =
+CALCULATE(
+    DISTINCTCOUNT(purchase_orders[id]),
+    purchase_orders[invoice_status] = "to invoice"
+)
+
+// -----------------------------------------------------------------------------
+// 3. KHO BÃI & CẢNH BÁO FEFO (INVENTORY)
+// -----------------------------------------------------------------------------
+Tong Gia Tri Ton Kho =
+SUM(inventory_quants[value])
+
+Tong So Luong Ton Kho =
+SUM(inventory_quants[quantity])
+
+Ton Kho Kha Dung =
+SUM(inventory_quants[available_quantity])
+
+Gia Tri Ton Kho Xa Date =
+CALCULATE(
+    SUM(inventory_quants[value]),
+    CONTAINSSTRING(inventory_quants[location_id_name], "Xa-Date")
+)
+
+SL Lo Can Date (< 180 Ngay) =
+CALCULATE(
+    SUM(inventory_lots[product_qty]),
+    NOT ISBLANK(inventory_lots[days_to_expiry]),
+    inventory_lots[days_to_expiry] < 180
+)
+
+So Lo Can Kiem Tra HSD =
+CALCULATE(
+    COUNTROWS(inventory_lots),
+    inventory_lots[fefo_status] IN {"Đã hết hạn", "Cận date (< 90 ngày)", "Cần xả date (< 180 ngày)", "Chưa khai báo HSD"}
+)
+
+// -----------------------------------------------------------------------------
+// 4. KẾ TOÁN & CÔNG NỢ (ACCOUNTING — AR / AP)
+// -----------------------------------------------------------------------------
+Cong No Phai Thu (AR) =
+CALCULATE(
+    SUM(account_moves[abs_residual]),
+    account_moves[move_type] = "out_invoice",
+    account_moves[state] = "posted",
+    account_moves[payment_state] <> "paid"
+)
+
+Cong No Phai Tra (AP) =
+CALCULATE(
+    SUM(account_moves[abs_residual]),
+    account_moves[move_type] = "in_invoice",
+    account_moves[state] = "posted",
+    account_moves[payment_state] <> "paid"
+)
+
+Vi The Cong No Rong (AR - AP) =
+[Cong No Phai Thu (AR)] - [Cong No Phai Tra (AP)]
+
+Tong Da Xuat Hoa Don Ban =
+CALCULATE(
+    SUM(account_moves[abs_total]),
+    account_moves[move_type] = "out_invoice",
+    account_moves[state] = "posted"
+)
+
+// -----------------------------------------------------------------------------
+// 5. CRM & CƠ HỘI BÁN HÀNG (PIPELINE)
+// -----------------------------------------------------------------------------
+Tong Gia Tri Pipeline CRM =
+SUM(crm_leads[expected_revenue])
+
+Doanh Thu Ky Vong Theo Xac Suat =
+SUM(crm_leads[weighted_revenue])
+
+So Co Hoi CRM =
+COUNTROWS(crm_leads)
+
+Ty Le Chot Don (Win Rate %) =
+DIVIDE(
+    CALCULATE(COUNTROWS(crm_leads), CONTAINSSTRING(crm_leads[stage_id_name], "Won")),
+    COUNTROWS(crm_leads),
+    0
+)

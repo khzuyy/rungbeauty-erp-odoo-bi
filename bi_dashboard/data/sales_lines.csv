@@ -1,0 +1,8 @@
+﻿id,product_uom_qty,qty_delivered,price_unit,price_subtotal,purchase_price,margin,order_id_id,order_id_name,product_id_id,product_id_name,margin_pct,is_delivery,is_discount,order_state,order_state_vi,channel_name,customer_name,order_date,sku,categ_id_name
+8,1.0,0.0,950000.0,950000.0,620000.0,330000.0,4,S00004,1,[SR-B5-LAROCHE-30ML] Serum La Roche-Posay Hyalu B5 30ml,34.74,False,False,draft,Báo giá,Website,Public user,2026-12-23,SR-B5-LAROCHE-30ML,Mỹ phẩm
+6,1.0,1.0,950000.0,950000.0,620000.0,330000.0,3,S00003,1,[SR-B5-LAROCHE-30ML] Serum La Roche-Posay Hyalu B5 30ml,34.74,False,False,sale,Đơn xác nhận,Sales,Trần Thảo Vy,2026-12-23,SR-B5-LAROCHE-30ML,Mỹ phẩm
+7,1.0,1.0,380000.0,380000.0,240000.0,140000.0,3,S00003,9,[KDA-NEU-50G] Kem dưỡng ẩm Neutrogena Hydro Boost Water Gel 50g,36.84,False,False,sale,Đơn xác nhận,Sales,Trần Thảo Vy,2026-12-23,KDA-NEU-50G,Mỹ phẩm
+2,1.0,1.0,950000.0,950000.0,620000.0,330000.0,2,S00002,1,[SR-B5-LAROCHE-30ML] Serum La Roche-Posay Hyalu B5 30ml,34.74,False,False,sale,Đơn xác nhận,Sales,Hà Phan Khánh Duy,2026-12-23,SR-B5-LAROCHE-30ML,Mỹ phẩm
+5,1.0,0.0,30000.0,30000.0,0.0,30000.0,2,S00002,3,[Delivery_007] Standard delivery,100.0,True,False,sale,Đơn xác nhận,Sales,Hà Phan Khánh Duy,2026-12-23,Delivery_007,Deliveries
+4,1.0,0.0,-95000.0,-95000.0,0.0,-95000.0,2,S00002,13,10% ở đơn hàng của bạn,0.0,False,True,sale,Đơn xác nhận,Sales,Hà Phan Khánh Duy,2026-12-23,,Chưa phân loại
+1,5.0,4.0,950000.0,4750000.0,620000.0,1650000.0,1,S00001,1,[SR-B5-LAROCHE-30ML] Serum La Roche-Posay Hyalu B5 30ml,34.74,False,False,sale,Đơn xác nhận,Sales,Nguyễn Thị Minh Anh,2026-11-24,SR-B5-LAROCHE-30ML,Mỹ phẩm

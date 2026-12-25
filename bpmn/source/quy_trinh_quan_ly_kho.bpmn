@@ -1,0 +1,1091 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Defs_Inventory"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+
+  <bpmn:collaboration id="Collab_Inventory">
+    <bpmn:participant id="Part_RB_Inv" name="Doanh nghiệp (Rừng Beauty) — Phần A: Kiểm kê, Kiểm soát FEFO &amp; Tái cung ứng" processRef="Proc_InventoryControl"/>
+    <bpmn:participant id="Part_Ext" name="Khách hàng / Đơn vị vận chuyển (DVVC)"/>
+    <bpmn:participant id="Part_RB_Ret" name="Doanh nghiệp (Rừng Beauty) — Phần B: Xử lý Hàng hoàn trả &amp; Hoàn tiền (Return &amp; Refund)" processRef="Proc_ReturnHandling"/>
+
+    <bpmn:messageFlow id="m1" name="Yêu cầu hoàn trả / khiếu nại" sourceRef="Part_Ext" targetRef="R0"/>
+    <bpmn:messageFlow id="m_rej" name="Thông báo từ chối đổi trả" sourceRef="R_REJ" targetRef="Part_Ext"/>
+    <bpmn:messageFlow id="m2" name="Kiện hàng hoàn (DVVC)" sourceRef="Part_Ext" targetRef="R2"/>
+    <bpmn:messageFlow id="m_noref" name="Từ chối hoàn tiền / Bằng chứng" sourceRef="R_NO_REF" targetRef="Part_Ext"/>
+    <bpmn:messageFlow id="m4" name="Tiền hoàn trả &amp; Credit Note" sourceRef="R9" targetRef="Part_Ext"/>
+  </bpmn:collaboration>
+
+  <!-- =================================================================== -->
+  <!-- PHẦN A: QUY TRÌNH KIỂM KÊ, KIỂM SOÁT FEFO & TÁI CUNG ỨNG (MIN-MAX) -->
+  <!-- =================================================================== -->
+  <bpmn:process id="Proc_InventoryControl" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_A">
+      <bpmn:lane id="Lane_A_Sales" name="Bán hàng &amp; CSKH (Sales / CS)">
+        <bpmn:flowNodeRef>S1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_A_Inv" name="Thủ kho (Inventory)">
+        <bpmn:flowNodeRef>W2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>W3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>M_OVR</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>W5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>M_ADJ</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>W6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IG</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>W7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>W8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>W8_DONE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IJ</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PS_END</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_A_Mgr" name="Quản lý / Chủ shop (Manager)">
+        <bpmn:flowNodeRef>W0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>W1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>W4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>W8_APR</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_A_Pur" name="Bộ phận Mua hàng (Purchasing)">
+        <bpmn:flowNodeRef>P1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PG</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CA</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PM</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E1_PUR</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_A_Acc" name="Bộ phận Kế toán (Accounting)">
+        <bpmn:flowNodeRef>A1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E1_ACC</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="W0" name="Cuối mỗi tháng (Kiểm kê định kỳ)">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+      <bpmn:timerEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="W1" name="Tạo phiên kiểm kê (Physical Inventory)">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="d1">
+        <bpmn:targetRef>D_ADJ</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="W2" name="Đếm thực tế theo Vị trí &amp; Lô/HSD">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="W3" name="Nhập SL đếm (Counted Qty) lên Odoo">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW1" name="Có chênh lệch?">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+      <bpmn:outgoing>f_no_diff</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GW2" name="Chênh lệch vượt ngưỡng?">
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="W4" name="Đếm lại chéo &amp; Phê duyệt chênh lệch">
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="M_OVR">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:incoming>f9</bpmn:incoming>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="W5" name="Áp dụng điều chỉnh tồn (Apply)">
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="d2">
+        <bpmn:targetRef>D_ADJ2</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="A1" name="Kiểm tra bút toán chênh lệch (Thiếu: Nợ 1381/Có 156; Thừa: Nợ 156/Có 3381)">
+      <bpmn:incoming>f11</bpmn:incoming>
+      <bpmn:outgoing>f12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="M_ADJ">
+      <bpmn:incoming>f_no_diff</bpmn:incoming>
+      <bpmn:incoming>f12</bpmn:incoming>
+      <bpmn:outgoing>f13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="W6" name="Rà soát HSD các Lô (Lot Expiry Report - FEFO)">
+      <bpmn:incoming>f13</bpmn:incoming>
+      <bpmn:outgoing>f14</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="IG" name="Tình trạng HSD các lô?" default="f16">
+      <bpmn:incoming>f14</bpmn:incoming>
+      <bpmn:outgoing>f15</bpmn:outgoing>
+      <bpmn:outgoing>f16</bpmn:outgoing>
+      <bpmn:outgoing>f17</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:task id="W7" name="Chuyển lô sang Kho xả date (Internal Transfer)">
+      <bpmn:incoming>f15</bpmn:incoming>
+      <bpmn:outgoing>f18</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="S1" name="Lên chương trình xả date / quà tặng kèm (GWP)">
+      <bpmn:incoming>f18</bpmn:incoming>
+      <bpmn:outgoing>f19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="W8" name="Lập đề xuất báo phế lô hết hạn (Scrap Draft)">
+      <bpmn:incoming>f17</bpmn:incoming>
+      <bpmn:outgoing>f20a</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="W8_APR" name="Xem xét &amp; Phê duyệt xuất hủy lô hàng">
+      <bpmn:incoming>f20a</bpmn:incoming>
+      <bpmn:outgoing>f20b</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="W8_DONE" name="Xác nhận báo phế trên Odoo (Validate Scrap)">
+      <bpmn:incoming>f20b</bpmn:incoming>
+      <bpmn:outgoing>f20c</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="d3">
+        <bpmn:targetRef>D_SCR</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="A2" name="Hạch toán tổn thất hàng hủy (Nợ 811 / Có 156)">
+      <bpmn:incoming>f20c</bpmn:incoming>
+      <bpmn:outgoing>f21</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:inclusiveGateway id="IJ">
+      <bpmn:incoming>f16</bpmn:incoming>
+      <bpmn:incoming>f19</bpmn:incoming>
+      <bpmn:incoming>f21</bpmn:incoming>
+      <bpmn:outgoing>f22</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:parallelGateway id="PS_END">
+      <bpmn:incoming>f22</bpmn:incoming>
+      <bpmn:outgoing>f23</bpmn:outgoing>
+      <bpmn:outgoing>f24</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="A3" name="Đối chiếu giá trị tồn kho &amp; Khóa sổ kỳ (Lock Date)">
+      <bpmn:incoming>f23</bpmn:incoming>
+      <bpmn:outgoing>f30</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="E1_ACC" name="Hoàn tất kiểm kê &amp; khóa sổ kỳ">
+      <bpmn:incoming>f30</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="P1" name="Chạy Replenishment (Quy tắc Min-Max)">
+      <bpmn:incoming>f24</bpmn:incoming>
+      <bpmn:outgoing>f25</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="d_rep">
+        <bpmn:targetRef>D_REP</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="PG" name="Tồn khả dụng &lt; Min?">
+      <bpmn:incoming>f25</bpmn:incoming>
+      <bpmn:outgoing>f26</bpmn:outgoing>
+      <bpmn:outgoing>f28</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:callActivity id="CA" name="Quy trình Mua hàng (RFQ → PO → WH/IN)" calledElement="Proc_RungBeauty">
+      <bpmn:incoming>f26</bpmn:incoming>
+      <bpmn:outgoing>f27</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:exclusiveGateway id="PM">
+      <bpmn:incoming>f27</bpmn:incoming>
+      <bpmn:incoming>f28</bpmn:incoming>
+      <bpmn:outgoing>f29</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="E1_PUR" name="Hoàn tất rà soát bổ sung tồn">
+      <bpmn:incoming>f29</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- Data Objects Phần A -->
+    <bpmn:dataObjectReference id="D_ADJ" name="Inventory Adjustment [In Progress]" dataObjectRef="Obj_D_ADJ"/>
+    <bpmn:dataObject id="Obj_D_ADJ"/>
+    <bpmn:dataObjectReference id="D_ADJ2" name="Inventory Adjustment [Done]" dataObjectRef="Obj_D_ADJ2"/>
+    <bpmn:dataObject id="Obj_D_ADJ2"/>
+    <bpmn:dataObjectReference id="D_SCR" name="Scrap Order [Done]" dataObjectRef="Obj_D_SCR"/>
+    <bpmn:dataObject id="Obj_D_SCR"/>
+    <bpmn:dataObjectReference id="D_REP" name="Replenishment [Draft]" dataObjectRef="Obj_D_REP"/>
+    <bpmn:dataObject id="Obj_D_REP"/>
+
+    <!-- Sequence Flows Phần A -->
+    <bpmn:sequenceFlow id="f1" sourceRef="W0" targetRef="W1"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="W1" targetRef="W2"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="W2" targetRef="W3"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="W3" targetRef="GW1"/>
+    <bpmn:sequenceFlow id="f5" name="Có" sourceRef="GW1" targetRef="GW2"/>
+    <bpmn:sequenceFlow id="f_no_diff" name="Không (Khớp tồn)" sourceRef="GW1" targetRef="M_ADJ"/>
+    <bpmn:sequenceFlow id="f6" name="Có" sourceRef="GW2" targetRef="W4"/>
+    <bpmn:sequenceFlow id="f7" name="Không (trong ngưỡng)" sourceRef="GW2" targetRef="M_OVR"/>
+    <bpmn:sequenceFlow id="f9" sourceRef="W4" targetRef="M_OVR"/>
+    <bpmn:sequenceFlow id="f10" sourceRef="M_OVR" targetRef="W5"/>
+    <bpmn:sequenceFlow id="f11" sourceRef="W5" targetRef="A1"/>
+    <bpmn:sequenceFlow id="f12" sourceRef="A1" targetRef="M_ADJ"/>
+    <bpmn:sequenceFlow id="f13" sourceRef="M_ADJ" targetRef="W6"/>
+    <bpmn:sequenceFlow id="f14" sourceRef="W6" targetRef="IG"/>
+    <bpmn:sequenceFlow id="f15" name="HSD &lt; 6 tháng" sourceRef="IG" targetRef="W7"/>
+    <bpmn:sequenceFlow id="f16" name="Còn ≥ 6 tháng (mặc định)" sourceRef="IG" targetRef="IJ"/>
+    <bpmn:sequenceFlow id="f17" name="Đã hết hạn / Đổ vỡ" sourceRef="IG" targetRef="W8"/>
+    <bpmn:sequenceFlow id="f18" sourceRef="W7" targetRef="S1"/>
+    <bpmn:sequenceFlow id="f19" sourceRef="S1" targetRef="IJ"/>
+    <bpmn:sequenceFlow id="f20a" sourceRef="W8" targetRef="W8_APR"/>
+    <bpmn:sequenceFlow id="f20b" sourceRef="W8_APR" targetRef="W8_DONE"/>
+    <bpmn:sequenceFlow id="f20c" sourceRef="W8_DONE" targetRef="A2"/>
+    <bpmn:sequenceFlow id="f21" sourceRef="A2" targetRef="IJ"/>
+    <bpmn:sequenceFlow id="f22" sourceRef="IJ" targetRef="PS_END"/>
+    <bpmn:sequenceFlow id="f23" sourceRef="PS_END" targetRef="A3"/>
+    <bpmn:sequenceFlow id="f24" sourceRef="PS_END" targetRef="P1"/>
+    <bpmn:sequenceFlow id="f25" sourceRef="P1" targetRef="PG"/>
+    <bpmn:sequenceFlow id="f26" name="Có" sourceRef="PG" targetRef="CA"/>
+    <bpmn:sequenceFlow id="f27" sourceRef="CA" targetRef="PM"/>
+    <bpmn:sequenceFlow id="f28" name="Không" sourceRef="PG" targetRef="PM"/>
+    <bpmn:sequenceFlow id="f29" sourceRef="PM" targetRef="E1_PUR"/>
+    <bpmn:sequenceFlow id="f30" sourceRef="A3" targetRef="E1_ACC"/>
+
+    <!-- Annotations Phần A -->
+    <bpmn:textAnnotation id="TA1">
+      <bpmn:text>Ngưỡng duyệt: lệch &gt; 2% số lượng hoặc &gt; 500.000đ giá trị / SKU</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="TA2">
+      <bpmn:text>Gateway bao hàm (OR): một kỳ có thể đồng thời có lô đạt chuẩn, cận date và hết hạn</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="TA3">
+      <bpmn:text>Lô &lt; 6 tháng chuyển sang Kho xả date (ngoài WH/Stock) → không giữ chỗ cho đơn bán thường</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="TA4">
+      <bpmn:text>Odoo Scheduler chạy Min-Max hằng ngày; bước này tách song song để không chặn khóa sổ kỳ A3</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="as_TA1" sourceRef="GW2" targetRef="TA1"/>
+    <bpmn:association id="as_TA2" sourceRef="IG" targetRef="TA2"/>
+    <bpmn:association id="as_TA3" sourceRef="W7" targetRef="TA3"/>
+    <bpmn:association id="as_TA4" sourceRef="P1" targetRef="TA4"/>
+  </bpmn:process>
+
+  <!-- =================================================================== -->
+  <!-- PHẦN B: QUY TRÌNH XỬ LÝ HÀNG HOÀN TRẢ & HOÀN TIỀN (RETURN & REFUND) -->
+  <!-- =================================================================== -->
+  <bpmn:process id="Proc_ReturnHandling" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_B">
+      <bpmn:lane id="Lane_B_Sales" name="Bán hàng &amp; CSKH (Sales / CS)">
+        <bpmn:flowNodeRef>R0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RG_ELIG</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R_REJ</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_REJ</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R1_DOC</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R_NO_REF</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_NOREF</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_B_Inv" name="Thủ kho (Inventory)">
+        <bpmn:flowNodeRef>R2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RT</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RG_LOST</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RG</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R6</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_B_Mgr" name="Quản lý / Chủ shop (Manager)">
+        <bpmn:flowNodeRef>R_CLAIM</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_LOST</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R6_CHK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RG_FAULT</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_B_Acc" name="Bộ phận Kế toán (Accounting)">
+        <bpmn:flowNodeRef>R7_COST</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RM</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R9</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E2</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="R0" name="Nhận yêu cầu hoàn trả">
+      <bpmn:outgoing>r1</bpmn:outgoing>
+      <bpmn:messageEventDefinition/>
+    </bpmn:startEvent>
+    <bpmn:task id="R1" name="Kiểm tra đơn gốc (DO) &amp; điều kiện đổi trả">
+      <bpmn:incoming>r1</bpmn:incoming>
+      <bpmn:outgoing>r1a</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="RG_ELIG" name="Đủ điều kiện đổi trả?">
+      <bpmn:incoming>r1a</bpmn:incoming>
+      <bpmn:outgoing>r_elig_no</bpmn:outgoing>
+      <bpmn:outgoing>r_elig_yes</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="R_REJ" name="Thông báo từ chối đổi trả">
+      <bpmn:incoming>r_elig_no</bpmn:incoming>
+      <bpmn:outgoing>r_rej_end</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="E_REJ" name="Từ chối hoàn trả">
+      <bpmn:incoming>r_rej_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="R1_DOC" name="Tạo phiếu Return từ DO gốc trên Odoo">
+      <bpmn:incoming>r_elig_yes</bpmn:incoming>
+      <bpmn:outgoing>r2</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="d4">
+        <bpmn:targetRef>D_RET</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:receiveTask id="R2" name="Nhận kiện hàng hoàn về">
+      <bpmn:incoming>r2</bpmn:incoming>
+      <bpmn:incoming>r4</bpmn:incoming>
+      <bpmn:outgoing>r5</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:boundaryEvent id="B1" name="Quá 7 ngày chưa nhận" attachedToRef="R2">
+      <bpmn:outgoing>r3</bpmn:outgoing>
+      <bpmn:timerEventDefinition/>
+    </bpmn:boundaryEvent>
+    <bpmn:task id="RT" name="Liên hệ DVVC truy vết kiện hàng">
+      <bpmn:incoming>r3</bpmn:incoming>
+      <bpmn:outgoing>r3a</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="RG_LOST" name="Tìm thấy kiện hàng?">
+      <bpmn:incoming>r3a</bpmn:incoming>
+      <bpmn:outgoing>r4</bpmn:outgoing>
+      <bpmn:outgoing>r_lost_no</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="R_CLAIM" name="Lập hồ sơ bồi thường DVVC &amp; xử lý đơn">
+      <bpmn:incoming>r_lost_no</bpmn:incoming>
+      <bpmn:outgoing>r_claim_end</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="E_LOST" name="Đóng đơn (Thất lạc DVVC)">
+      <bpmn:incoming>r_claim_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="R3" name="Kiểm tra niêm phong, tình trạng &amp; HSD">
+      <bpmn:incoming>r5</bpmn:incoming>
+      <bpmn:outgoing>r6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="RG" name="Kết quả kiểm tra?">
+      <bpmn:incoming>r6</bpmn:incoming>
+      <bpmn:outgoing>r7</bpmn:outgoing>
+      <bpmn:outgoing>r8</bpmn:outgoing>
+      <bpmn:outgoing>r9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="R4" name="Validate vào Kho bán (WH/Stock)">
+      <bpmn:incoming>r7</bpmn:incoming>
+      <bpmn:outgoing>r10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="R5" name="Validate vào Kho xả date">
+      <bpmn:incoming>r8</bpmn:incoming>
+      <bpmn:outgoing>r11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="R6_CHK" name="Xác minh lỗi &amp; Phê duyệt xử lý hàng hỏng">
+      <bpmn:incoming>r9</bpmn:incoming>
+      <bpmn:outgoing>r9a</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="RG_FAULT" name="Lỗi do Shop / DVVC?">
+      <bpmn:incoming>r9a</bpmn:incoming>
+      <bpmn:outgoing>r_fault_no</bpmn:outgoing>
+      <bpmn:outgoing>r_fault_yes</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="R_NO_REF" name="Từ chối hoàn tiền &amp; gửi bằng chứng sàn">
+      <bpmn:incoming>r_fault_no</bpmn:incoming>
+      <bpmn:outgoing>r_noref_end</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="E_NOREF" name="Đóng khiếu nại (Không hoàn tiền)">
+      <bpmn:incoming>r_noref_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="R6" name="Nhập kho cách ly &amp; Báo phế (Scrap)">
+      <bpmn:incoming>r_fault_yes</bpmn:incoming>
+      <bpmn:outgoing>r12a</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="d_scr2">
+        <bpmn:targetRef>D_SCR2</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="R7_COST" name="Hạch toán tổn thất hàng hủy (Nợ 811 / Có 156)">
+      <bpmn:incoming>r12a</bpmn:incoming>
+      <bpmn:outgoing>r12b</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="RM">
+      <bpmn:incoming>r10</bpmn:incoming>
+      <bpmn:incoming>r11</bpmn:incoming>
+      <bpmn:incoming>r12b</bpmn:incoming>
+      <bpmn:outgoing>r13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="R8" name="Tạo Credit Note (Đảo doanh thu &amp; giá vốn)">
+      <bpmn:incoming>r13</bpmn:incoming>
+      <bpmn:outgoing>r14</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="d5">
+        <bpmn:targetRef>D_CN</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:sendTask id="R9" name="Hoàn tiền &amp; thông báo cho khách hàng">
+      <bpmn:incoming>r14</bpmn:incoming>
+      <bpmn:outgoing>r15</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="E2" name="Hoàn tất xử lý hoàn trả">
+      <bpmn:incoming>r15</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- Data Objects Phần B -->
+    <bpmn:dataObjectReference id="D_RET" name="Return Receipt [Ready]" dataObjectRef="Obj_D_RET"/>
+    <bpmn:dataObject id="Obj_D_RET"/>
+    <bpmn:dataObjectReference id="D_SCR2" name="Scrap Order [Done]" dataObjectRef="Obj_D_SCR2"/>
+    <bpmn:dataObject id="Obj_D_SCR2"/>
+    <bpmn:dataObjectReference id="D_CN" name="Credit Note [Posted]" dataObjectRef="Obj_D_CN"/>
+    <bpmn:dataObject id="Obj_D_CN"/>
+
+    <!-- Sequence Flows Phần B -->
+    <bpmn:sequenceFlow id="r1" sourceRef="R0" targetRef="R1"/>
+    <bpmn:sequenceFlow id="r1a" sourceRef="R1" targetRef="RG_ELIG"/>
+    <bpmn:sequenceFlow id="r_elig_no" name="Không" sourceRef="RG_ELIG" targetRef="R_REJ"/>
+    <bpmn:sequenceFlow id="r_rej_end" sourceRef="R_REJ" targetRef="E_REJ"/>
+    <bpmn:sequenceFlow id="r_elig_yes" name="Có" sourceRef="RG_ELIG" targetRef="R1_DOC"/>
+    <bpmn:sequenceFlow id="r2" sourceRef="R1_DOC" targetRef="R2"/>
+    <bpmn:sequenceFlow id="r3" sourceRef="B1" targetRef="RT"/>
+    <bpmn:sequenceFlow id="r3a" sourceRef="RT" targetRef="RG_LOST"/>
+    <bpmn:sequenceFlow id="r4" name="Có" sourceRef="RG_LOST" targetRef="R2"/>
+    <bpmn:sequenceFlow id="r_lost_no" name="Không (Thất lạc)" sourceRef="RG_LOST" targetRef="R_CLAIM"/>
+    <bpmn:sequenceFlow id="r_claim_end" sourceRef="R_CLAIM" targetRef="E_LOST"/>
+    <bpmn:sequenceFlow id="r5" sourceRef="R2" targetRef="R3"/>
+    <bpmn:sequenceFlow id="r6" sourceRef="R3" targetRef="RG"/>
+    <bpmn:sequenceFlow id="r7" name="Nguyên vẹn, HSD ≥ 6 tháng" sourceRef="RG" targetRef="R4"/>
+    <bpmn:sequenceFlow id="r8" name="Nguyên vẹn, HSD &lt; 6 tháng" sourceRef="RG" targetRef="R5"/>
+    <bpmn:sequenceFlow id="r9" name="Hư hỏng / mất niêm phong" sourceRef="RG" targetRef="R6_CHK"/>
+    <bpmn:sequenceFlow id="r9a" sourceRef="R6_CHK" targetRef="RG_FAULT"/>
+    <bpmn:sequenceFlow id="r_fault_no" name="Không (Lỗi khách)" sourceRef="RG_FAULT" targetRef="R_NO_REF"/>
+    <bpmn:sequenceFlow id="r_noref_end" sourceRef="R_NO_REF" targetRef="E_NOREF"/>
+    <bpmn:sequenceFlow id="r_fault_yes" name="Có (Duyệt hủy)" sourceRef="RG_FAULT" targetRef="R6"/>
+    <bpmn:sequenceFlow id="r10" sourceRef="R4" targetRef="RM"/>
+    <bpmn:sequenceFlow id="r11" sourceRef="R5" targetRef="RM"/>
+    <bpmn:sequenceFlow id="r12a" sourceRef="R6" targetRef="R7_COST"/>
+    <bpmn:sequenceFlow id="r12b" sourceRef="R7_COST" targetRef="RM"/>
+    <bpmn:sequenceFlow id="r13" sourceRef="RM" targetRef="R8"/>
+    <bpmn:sequenceFlow id="r14" sourceRef="R8" targetRef="R9"/>
+    <bpmn:sequenceFlow id="r15" sourceRef="R9" targetRef="E2"/>
+  </bpmn:process>
+
+  <!-- =================================================================== -->
+  <!-- BPMN DIAGRAM INTERCHANGE (TỌA ĐỘ HIỂN THỊ CHUẨN, KHÔNG CHỒNG CHÉO) -->
+  <!-- =================================================================== -->
+  <bpmndi:BPMNDiagram id="Diagram_Inventory">
+    <bpmndi:BPMNPlane id="Plane_Inventory" bpmnElement="Collab_Inventory">
+
+      <!-- POOLS & LANES: PHẦN A -->
+      <bpmndi:BPMNShape id="S_Part_RB_Inv" bpmnElement="Part_RB_Inv" isHorizontal="true">
+        <dc:Bounds x="160" y="40" width="3200" height="1190"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Lane_A_Sales" bpmnElement="Lane_A_Sales" isHorizontal="true">
+        <dc:Bounds x="190" y="40" width="3170" height="180"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Lane_A_Inv" bpmnElement="Lane_A_Inv" isHorizontal="true">
+        <dc:Bounds x="190" y="220" width="3170" height="380"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Lane_A_Mgr" bpmnElement="Lane_A_Mgr" isHorizontal="true">
+        <dc:Bounds x="190" y="600" width="3170" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Lane_A_Pur" bpmnElement="Lane_A_Pur" isHorizontal="true">
+        <dc:Bounds x="190" y="800" width="3170" height="230"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Lane_A_Acc" bpmnElement="Lane_A_Acc" isHorizontal="true">
+        <dc:Bounds x="190" y="1030" width="3170" height="200"/>
+      </bpmndi:BPMNShape>
+
+      <!-- POOLS & LANES: EXTERNAL & PHẦN B -->
+      <bpmndi:BPMNShape id="S_Part_Ext" bpmnElement="Part_Ext" isHorizontal="true">
+        <dc:Bounds x="160" y="1300" width="2620" height="100"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Part_RB_Ret" bpmnElement="Part_RB_Ret" isHorizontal="true">
+        <dc:Bounds x="160" y="1460" width="2620" height="980"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Lane_B_Sales" bpmnElement="Lane_B_Sales" isHorizontal="true">
+        <dc:Bounds x="190" y="1460" width="2590" height="230"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Lane_B_Inv" bpmnElement="Lane_B_Inv" isHorizontal="true">
+        <dc:Bounds x="190" y="1690" width="2590" height="340"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Lane_B_Mgr" bpmnElement="Lane_B_Mgr" isHorizontal="true">
+        <dc:Bounds x="190" y="2030" width="2590" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Lane_B_Acc" bpmnElement="Lane_B_Acc" isHorizontal="true">
+        <dc:Bounds x="190" y="2230" width="2590" height="210"/>
+      </bpmndi:BPMNShape>
+
+      <!-- SHAPES: PHẦN A -->
+      <bpmndi:BPMNShape id="S_W0" bpmnElement="W0">
+        <dc:Bounds x="252" y="682" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="215" y="724" width="110" height="40"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_W1" bpmnElement="W1">
+        <dc:Bounds x="360" y="660" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_D_ADJ" bpmnElement="D_ADJ">
+        <dc:Bounds x="530" y="725" width="36" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="572" y="734" width="130" height="30"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_W2" bpmnElement="W2">
+        <dc:Bounds x="540" y="370" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_W3" bpmnElement="W3">
+        <dc:Bounds x="720" y="370" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_GW1" bpmnElement="GW1" isMarkerVisible="true">
+        <dc:Bounds x="910" y="385" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="885" y="440" width="100" height="28"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_GW2" bpmnElement="GW2" isMarkerVisible="true">
+        <dc:Bounds x="1040" y="385" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1010" y="340" width="110" height="38"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_TA1" bpmnElement="TA1">
+        <dc:Bounds x="1115" y="515" width="230" height="58"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_W4" bpmnElement="W4">
+        <dc:Bounds x="1000" y="660" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_M_OVR" bpmnElement="M_OVR" isMarkerVisible="true">
+        <dc:Bounds x="1225" y="385" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_W5" bpmnElement="W5">
+        <dc:Bounds x="1330" y="370" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_D_ADJ2" bpmnElement="D_ADJ2">
+        <dc:Bounds x="1450" y="510" width="36" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1492" y="520" width="120" height="30"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_A1" bpmnElement="A1">
+        <dc:Bounds x="1325" y="1085" width="140" height="90"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_M_ADJ" bpmnElement="M_ADJ" isMarkerVisible="true">
+        <dc:Bounds x="1565" y="385" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_W6" bpmnElement="W6">
+        <dc:Bounds x="1675" y="370" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_TA2" bpmnElement="TA2">
+        <dc:Bounds x="1650" y="235" width="220" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_IG" bpmnElement="IG">
+        <dc:Bounds x="1865" y="385" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1805" y="335" width="110" height="38"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_W7" bpmnElement="W7">
+        <dc:Bounds x="1990" y="250" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_TA3" bpmnElement="TA3">
+        <dc:Bounds x="2165" y="255" width="245" height="68"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_S1" bpmnElement="S1">
+        <dc:Bounds x="1990" y="90" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_W8" bpmnElement="W8">
+        <dc:Bounds x="1990" y="485" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_W8_APR" bpmnElement="W8_APR">
+        <dc:Bounds x="1990" y="660" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_W8_DONE" bpmnElement="W8_DONE">
+        <dc:Bounds x="2180" y="485" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_D_SCR" bpmnElement="D_SCR">
+        <dc:Bounds x="2345" y="495" width="36" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2315" y="550" width="105" height="28"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_A2" bpmnElement="A2">
+        <dc:Bounds x="2180" y="1090" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_IJ" bpmnElement="IJ">
+        <dc:Bounds x="2455" y="385" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_PS_END" bpmnElement="PS_END">
+        <dc:Bounds x="2565" y="385" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_A3" bpmnElement="A3">
+        <dc:Bounds x="2675" y="1090" width="145" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_E1_ACC" bpmnElement="E1_ACC">
+        <dc:Bounds x="2895" y="1112" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2855" y="1154" width="115" height="38"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_P1" bpmnElement="P1">
+        <dc:Bounds x="2675" y="835" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_D_REP" bpmnElement="D_REP">
+        <dc:Bounds x="2645" y="945" width="36" height="46"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2686" y="952" width="105" height="30"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_TA4" bpmnElement="TA4">
+        <dc:Bounds x="2820" y="950" width="270" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_PG" bpmnElement="PG" isMarkerVisible="true">
+        <dc:Bounds x="2865" y="850" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2830" y="904" width="120" height="28"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_CA" bpmnElement="CA">
+        <dc:Bounds x="2980" y="835" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_PM" bpmnElement="PM" isMarkerVisible="true">
+        <dc:Bounds x="3175" y="850" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_E1_PUR" bpmnElement="E1_PUR">
+        <dc:Bounds x="3280" y="857" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="3242" y="899" width="112" height="38"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- SHAPES: PHẦN B -->
+      <bpmndi:BPMNShape id="S_R0" bpmnElement="R0">
+        <dc:Bounds x="252" y="1557" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="215" y="1599" width="110" height="36"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R1" bpmnElement="R1">
+        <dc:Bounds x="345" y="1535" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_RG_ELIG" bpmnElement="RG_ELIG" isMarkerVisible="true">
+        <dc:Bounds x="540" y="1550" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="510" y="1605" width="110" height="36"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R_REJ" bpmnElement="R_REJ">
+        <dc:Bounds x="655" y="1478" width="130" height="72"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_E_REJ" bpmnElement="E_REJ">
+        <dc:Bounds x="845" y="1496" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="810" y="1536" width="105" height="28"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R1_DOC" bpmnElement="R1_DOC">
+        <dc:Bounds x="655" y="1585" width="130" height="75"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_D_RET" bpmnElement="D_RET">
+        <dc:Bounds x="820" y="1597" width="36" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="862" y="1606" width="110" height="30"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R2" bpmnElement="R2">
+        <dc:Bounds x="990" y="1775" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_B1" bpmnElement="B1">
+        <dc:Bounds x="1037" y="1837" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1078" y="1858" width="95" height="28"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_RT" bpmnElement="RT">
+        <dc:Bounds x="990" y="1915" width="130" height="75"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_RG_LOST" bpmnElement="RG_LOST" isMarkerVisible="true">
+        <dc:Bounds x="1185" y="1927" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1145" y="1980" width="130" height="28"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R_CLAIM" bpmnElement="R_CLAIM">
+        <dc:Bounds x="1145" y="2090" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_E_LOST" bpmnElement="E_LOST">
+        <dc:Bounds x="1335" y="2112" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1295" y="2154" width="115" height="36"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R3" bpmnElement="R3">
+        <dc:Bounds x="1275" y="1775" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_RG" bpmnElement="RG" isMarkerVisible="true">
+        <dc:Bounds x="1470" y="1790" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1410" y="1744" width="110" height="36"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R4" bpmnElement="R4">
+        <dc:Bounds x="1710" y="1700" width="135" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R5" bpmnElement="R5">
+        <dc:Bounds x="1710" y="1785" width="135" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R6_CHK" bpmnElement="R6_CHK">
+        <dc:Bounds x="1430" y="2090" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_RG_FAULT" bpmnElement="RG_FAULT" isMarkerVisible="true">
+        <dc:Bounds x="1635" y="2105" width="50" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1590" y="2160" width="140" height="28"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R_NO_REF" bpmnElement="R_NO_REF">
+        <dc:Bounds x="2000" y="1535" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_E_NOREF" bpmnElement="E_NOREF">
+        <dc:Bounds x="2195" y="1557" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2152" y="1599" width="122" height="38"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R6" bpmnElement="R6">
+        <dc:Bounds x="1760" y="1915" width="135" height="75"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_D_SCR2" bpmnElement="D_SCR2">
+        <dc:Bounds x="1930" y="1925" width="36" height="50"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1972" y="1934" width="100" height="28"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R7_COST" bpmnElement="R7_COST">
+        <dc:Bounds x="1955" y="2295" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_RM" bpmnElement="RM" isMarkerVisible="true">
+        <dc:Bounds x="2165" y="2310" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R8" bpmnElement="R8">
+        <dc:Bounds x="2275" y="2295" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_D_CN" bpmnElement="D_CN">
+        <dc:Bounds x="2325" y="2385" width="36" height="44"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2366" y="2394" width="110" height="28"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_R9" bpmnElement="R9">
+        <dc:Bounds x="2470" y="2295" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_E2" bpmnElement="E2">
+        <dc:Bounds x="2665" y="2317" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2625" y="2359" width="115" height="36"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- EDGES: PHẦN A -->
+      <bpmndi:BPMNEdge id="E_f1" bpmnElement="f1">
+        <di:waypoint x="288" y="700"/>
+        <di:waypoint x="360" y="700"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f2" bpmnElement="f2">
+        <di:waypoint x="490" y="700"/>
+        <di:waypoint x="605" y="700"/>
+        <di:waypoint x="605" y="450"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f3" bpmnElement="f3">
+        <di:waypoint x="670" y="410"/>
+        <di:waypoint x="720" y="410"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f4" bpmnElement="f4">
+        <di:waypoint x="850" y="410"/>
+        <di:waypoint x="910" y="410"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f5" bpmnElement="f5">
+        <di:waypoint x="960" y="410"/>
+        <di:waypoint x="1040" y="410"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="985" y="388" width="30" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f_no_diff" bpmnElement="f_no_diff">
+        <di:waypoint x="935" y="385"/>
+        <di:waypoint x="935" y="265"/>
+        <di:waypoint x="1590" y="265"/>
+        <di:waypoint x="1590" y="385"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1200" y="242" width="120" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f6" bpmnElement="f6">
+        <di:waypoint x="1065" y="435"/>
+        <di:waypoint x="1065" y="660"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1072" y="540" width="30" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f7" bpmnElement="f7">
+        <di:waypoint x="1090" y="410"/>
+        <di:waypoint x="1225" y="410"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1095" y="388" width="125" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f9" bpmnElement="f9">
+        <di:waypoint x="1130" y="700"/>
+        <di:waypoint x="1250" y="700"/>
+        <di:waypoint x="1250" y="435"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f10" bpmnElement="f10">
+        <di:waypoint x="1275" y="410"/>
+        <di:waypoint x="1330" y="410"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f11" bpmnElement="f11">
+        <di:waypoint x="1395" y="450"/>
+        <di:waypoint x="1395" y="1085"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f12" bpmnElement="f12">
+        <di:waypoint x="1465" y="1130"/>
+        <di:waypoint x="1590" y="1130"/>
+        <di:waypoint x="1590" y="435"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f13" bpmnElement="f13">
+        <di:waypoint x="1615" y="410"/>
+        <di:waypoint x="1675" y="410"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f14" bpmnElement="f14">
+        <di:waypoint x="1805" y="410"/>
+        <di:waypoint x="1865" y="410"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f15" bpmnElement="f15">
+        <di:waypoint x="1890" y="385"/>
+        <di:waypoint x="1890" y="290"/>
+        <di:waypoint x="1990" y="290"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1895" y="268" width="90" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f16" bpmnElement="f16">
+        <di:waypoint x="1915" y="410"/>
+        <di:waypoint x="2455" y="410"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2105" y="388" width="155" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f17" bpmnElement="f17">
+        <di:waypoint x="1890" y="435"/>
+        <di:waypoint x="1890" y="525"/>
+        <di:waypoint x="1990" y="525"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1875" y="530" width="110" height="28"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f18" bpmnElement="f18">
+        <di:waypoint x="2057" y="250"/>
+        <di:waypoint x="2057" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f19" bpmnElement="f19">
+        <di:waypoint x="2125" y="130"/>
+        <di:waypoint x="2480" y="130"/>
+        <di:waypoint x="2480" y="385"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f20a" bpmnElement="f20a">
+        <di:waypoint x="2057" y="565"/>
+        <di:waypoint x="2057" y="660"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f20b" bpmnElement="f20b">
+        <di:waypoint x="2125" y="700"/>
+        <di:waypoint x="2215" y="700"/>
+        <di:waypoint x="2215" y="565"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f20c" bpmnElement="f20c">
+        <di:waypoint x="2260" y="565"/>
+        <di:waypoint x="2260" y="1090"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f21" bpmnElement="f21">
+        <di:waypoint x="2315" y="1130"/>
+        <di:waypoint x="2480" y="1130"/>
+        <di:waypoint x="2480" y="435"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f22" bpmnElement="f22">
+        <di:waypoint x="2505" y="410"/>
+        <di:waypoint x="2565" y="410"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f23" bpmnElement="f23">
+        <di:waypoint x="2590" y="435"/>
+        <di:waypoint x="2590" y="1130"/>
+        <di:waypoint x="2675" y="1130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f24" bpmnElement="f24">
+        <di:waypoint x="2615" y="410"/>
+        <di:waypoint x="2742" y="410"/>
+        <di:waypoint x="2742" y="835"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f25" bpmnElement="f25">
+        <di:waypoint x="2810" y="875"/>
+        <di:waypoint x="2865" y="875"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f26" bpmnElement="f26">
+        <di:waypoint x="2915" y="875"/>
+        <di:waypoint x="2980" y="875"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2932" y="853" width="30" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f27" bpmnElement="f27">
+        <di:waypoint x="3120" y="875"/>
+        <di:waypoint x="3175" y="875"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f28" bpmnElement="f28">
+        <di:waypoint x="2890" y="850"/>
+        <di:waypoint x="2890" y="815"/>
+        <di:waypoint x="3200" y="815"/>
+        <di:waypoint x="3200" y="850"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="3020" y="795" width="50" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f29" bpmnElement="f29">
+        <di:waypoint x="3225" y="875"/>
+        <di:waypoint x="3280" y="875"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f30" bpmnElement="f30">
+        <di:waypoint x="2820" y="1130"/>
+        <di:waypoint x="2895" y="1130"/>
+      </bpmndi:BPMNEdge>
+
+      <!-- DATA & ANNOTATION ASSOCIATIONS: PHẦN A -->
+      <bpmndi:BPMNEdge id="E_d1" bpmnElement="d1">
+        <di:waypoint x="490" y="725"/>
+        <di:waypoint x="530" y="745"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_d2" bpmnElement="d2">
+        <di:waypoint x="1425" y="450"/>
+        <di:waypoint x="1465" y="510"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_d3" bpmnElement="d3">
+        <di:waypoint x="2315" y="520"/>
+        <di:waypoint x="2345" y="520"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_d_rep" bpmnElement="d_rep">
+        <di:waypoint x="2710" y="915"/>
+        <di:waypoint x="2675" y="945"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_as_TA1" bpmnElement="as_TA1">
+        <di:waypoint x="1080" y="425"/>
+        <di:waypoint x="1160" y="515"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_as_TA2" bpmnElement="as_TA2">
+        <di:waypoint x="1878" y="395"/>
+        <di:waypoint x="1780" y="303"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_as_TA3" bpmnElement="as_TA3">
+        <di:waypoint x="2125" y="290"/>
+        <di:waypoint x="2165" y="290"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_as_TA4" bpmnElement="as_TA4">
+        <di:waypoint x="2775" y="915"/>
+        <di:waypoint x="2820" y="965"/>
+      </bpmndi:BPMNEdge>
+
+      <!-- EDGES: PHẦN B -->
+      <bpmndi:BPMNEdge id="E_r1" bpmnElement="r1">
+        <di:waypoint x="288" y="1575"/>
+        <di:waypoint x="345" y="1575"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r1a" bpmnElement="r1a">
+        <di:waypoint x="480" y="1575"/>
+        <di:waypoint x="540" y="1575"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r_elig_no" bpmnElement="r_elig_no">
+        <di:waypoint x="565" y="1550"/>
+        <di:waypoint x="565" y="1514"/>
+        <di:waypoint x="655" y="1514"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="580" y="1494" width="45" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r_rej_end" bpmnElement="r_rej_end">
+        <di:waypoint x="785" y="1514"/>
+        <di:waypoint x="845" y="1514"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r_elig_yes" bpmnElement="r_elig_yes">
+        <di:waypoint x="590" y="1575"/>
+        <di:waypoint x="620" y="1575"/>
+        <di:waypoint x="620" y="1622"/>
+        <di:waypoint x="655" y="1622"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="615" y="1626" width="30" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r2" bpmnElement="r2">
+        <di:waypoint x="720" y="1660"/>
+        <di:waypoint x="720" y="1795"/>
+        <di:waypoint x="990" y="1795"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r3" bpmnElement="r3">
+        <di:waypoint x="1055" y="1873"/>
+        <di:waypoint x="1055" y="1915"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r3a" bpmnElement="r3a">
+        <di:waypoint x="1120" y="1952"/>
+        <di:waypoint x="1185" y="1952"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r4" bpmnElement="r4">
+        <di:waypoint x="1210" y="1927"/>
+        <di:waypoint x="1210" y="1895"/>
+        <di:waypoint x="960" y="1895"/>
+        <di:waypoint x="960" y="1825"/>
+        <di:waypoint x="990" y="1825"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1175" y="1876" width="30" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r_lost_no" bpmnElement="r_lost_no">
+        <di:waypoint x="1210" y="1977"/>
+        <di:waypoint x="1210" y="2090"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1216" y="2005" width="110" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r_claim_end" bpmnElement="r_claim_end">
+        <di:waypoint x="1280" y="2130"/>
+        <di:waypoint x="1335" y="2130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r5" bpmnElement="r5">
+        <di:waypoint x="1120" y="1815"/>
+        <di:waypoint x="1275" y="1815"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r6" bpmnElement="r6">
+        <di:waypoint x="1405" y="1815"/>
+        <di:waypoint x="1470" y="1815"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r7" bpmnElement="r7">
+        <di:waypoint x="1495" y="1790"/>
+        <di:waypoint x="1495" y="1735"/>
+        <di:waypoint x="1710" y="1735"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1520" y="1712" width="165" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r8" bpmnElement="r8">
+        <di:waypoint x="1520" y="1815"/>
+        <di:waypoint x="1710" y="1815"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1525" y="1793" width="165" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r9" bpmnElement="r9">
+        <di:waypoint x="1495" y="1840"/>
+        <di:waypoint x="1495" y="2090"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1502" y="1915" width="135" height="28"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r9a" bpmnElement="r9a">
+        <di:waypoint x="1565" y="2130"/>
+        <di:waypoint x="1635" y="2130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r_fault_no" bpmnElement="r_fault_no">
+        <di:waypoint x="1685" y="2130"/>
+        <di:waypoint x="2067" y="2130"/>
+        <di:waypoint x="2067" y="1615"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1800" y="2108" width="120" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r_noref_end" bpmnElement="r_noref_end">
+        <di:waypoint x="2135" y="1575"/>
+        <di:waypoint x="2195" y="1575"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r_fault_yes" bpmnElement="r_fault_yes">
+        <di:waypoint x="1660" y="2105"/>
+        <di:waypoint x="1660" y="1952"/>
+        <di:waypoint x="1760" y="1952"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1666" y="2005" width="95" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r10" bpmnElement="r10">
+        <di:waypoint x="1845" y="1735"/>
+        <di:waypoint x="2190" y="1735"/>
+        <di:waypoint x="2190" y="2310"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r11" bpmnElement="r11">
+        <di:waypoint x="1845" y="1820"/>
+        <di:waypoint x="2175" y="1820"/>
+        <di:waypoint x="2175" y="2325"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r12a" bpmnElement="r12a">
+        <di:waypoint x="1827" y="1990"/>
+        <di:waypoint x="1827" y="2335"/>
+        <di:waypoint x="1955" y="2335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r12b" bpmnElement="r12b">
+        <di:waypoint x="2095" y="2335"/>
+        <di:waypoint x="2165" y="2335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r13" bpmnElement="r13">
+        <di:waypoint x="2215" y="2335"/>
+        <di:waypoint x="2275" y="2335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r14" bpmnElement="r14">
+        <di:waypoint x="2410" y="2335"/>
+        <di:waypoint x="2470" y="2335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_r15" bpmnElement="r15">
+        <di:waypoint x="2605" y="2335"/>
+        <di:waypoint x="2665" y="2335"/>
+      </bpmndi:BPMNEdge>
+
+      <!-- DATA ASSOCIATIONS: PHẦN B -->
+      <bpmndi:BPMNEdge id="E_d4" bpmnElement="d4">
+        <di:waypoint x="785" y="1622"/>
+        <di:waypoint x="820" y="1622"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_d_scr2" bpmnElement="d_scr2">
+        <di:waypoint x="1895" y="1950"/>
+        <di:waypoint x="1930" y="1950"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_d5" bpmnElement="d5">
+        <di:waypoint x="2342" y="2375"/>
+        <di:waypoint x="2342" y="2385"/>
+      </bpmndi:BPMNEdge>
+
+      <!-- MESSAGE FLOWS (CUSTOMER/DVVC <-> PHẦN B) -->
+      <bpmndi:BPMNEdge id="E_m1" bpmnElement="m1">
+        <di:waypoint x="270" y="1400"/>
+        <di:waypoint x="270" y="1557"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="276" y="1420" width="160" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_m_rej" bpmnElement="m_rej">
+        <di:waypoint x="720" y="1478"/>
+        <di:waypoint x="720" y="1400"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="726" y="1420" width="150" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_m2" bpmnElement="m2">
+        <di:waypoint x="1055" y="1400"/>
+        <di:waypoint x="1055" y="1775"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1062" y="1420" width="140" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_m_noref" bpmnElement="m_noref">
+        <di:waypoint x="2067" y="1535"/>
+        <di:waypoint x="2067" y="1400"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2074" y="1420" width="175" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_m4" bpmnElement="m4">
+        <di:waypoint x="2537" y="2295"/>
+        <di:waypoint x="2537" y="1400"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2544" y="1420" width="155" height="18"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

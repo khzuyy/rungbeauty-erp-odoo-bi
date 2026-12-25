@@ -1,0 +1,5 @@
+﻿id,name,date_order,state,amount_untaxed,amount_tax,amount_total,margin,invoice_status,partner_id_id,partner_id_name,team_id_id,team_id_name,order_date,order_month,margin_pct,state_vi,invoice_status_vi
+4,S00004,2026-12-23 10:46:11,draft,950000.0,95000.0,1045000.0,330000.0,no,4,Public user,2,Website,2026-12-23,2026-12,34.74,Báo giá,Chưa đủ điều kiện
+3,S00003,2026-12-23 10:24:28,sale,1330000.0,133000.0,1463000.0,470000.0,invoiced,17,Trần Thảo Vy,1,Sales,2026-12-23,2026-12,35.34,Đơn xác nhận,Đã xuất hóa đơn
+2,S00002,2026-12-23 10:21:29,sale,885000.0,88500.0,973500.0,265000.0,invoiced,3,Hà Phan Khánh Duy,1,Sales,2026-12-23,2026-12,29.94,Đơn xác nhận,Đã xuất hóa đơn
+1,S00001,2026-11-24 20:09:00,sale,4750000.0,475000.0,5225000.0,1650000.0,invoiced,10,Nguyễn Thị Minh Anh,1,Sales,2026-11-24,2026-11,34.74,Đơn xác nhận,Đã xuất hóa đơn

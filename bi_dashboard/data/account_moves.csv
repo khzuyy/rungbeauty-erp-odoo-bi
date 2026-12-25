@@ -1,0 +1,5 @@
+﻿id,name,move_type,state,payment_state,invoice_date,invoice_date_due,amount_untaxed_signed,amount_total_signed,amount_residual_signed,partner_id_id,partner_id_name,doc_type_vi,payment_status_vi,abs_total,abs_residual,days_overdue
+4,INV/2026/00003,out_invoice,posted,not_paid,2026-12-23,2026-12-23,1330000.0,1463000.0,1463000.0,17,Trần Thảo Vy,Hóa đơn bán,Chưa thanh toán,1463000.0,1463000.0,0
+3,INV/2026/00002,out_invoice,posted,in_payment,2026-12-23,2026-12-23,885000.0,973500.0,973500.0,3,Hà Phan Khánh Duy,Hóa đơn bán,Đang đối soát / Chờ khớp,973500.0,973500.0,0
+2,INV/2026/00001,out_invoice,posted,in_payment,2026-11-25,2026-11-25,3800000.0,4180000.0,4180000.0,10,Nguyễn Thị Minh Anh,Hóa đơn bán,Đang đối soát / Chờ khớp,4180000.0,4180000.0,28
+1,BILL/2026/11/0001,in_invoice,posted,in_payment,2026-11-25,2026-12-10,-15300000.0,-16830000.0,-16830000.0,9,Công ty TNHH Phân phối Mỹ phẩm L'Oréal Việt Nam,Hóa đơn mua NCC,Đang đối soát / Chờ khớp,16830000.0,16830000.0,13

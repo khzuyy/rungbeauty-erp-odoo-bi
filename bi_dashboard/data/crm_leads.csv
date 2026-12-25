@@ -1,0 +1,6 @@
+﻿id,name,expected_revenue,probability,type,create_date,partner_id_id,partner_id_name,stage_id_id,stage_id_name,weighted_revenue,create_date_str
+5,Báo giá combo chăm sóc da nhạy cảm,2100000.0,91.67,opportunity,2026-12-23 10:25:51,21,Võ Minh Thư,3,Proposition (Đã gửi báo giá),1925070.0,2026-12-23
+4,Khách hỏi mua sỉ kem chống nắng Anessa,5500000.0,91.67,opportunity,2026-12-23 10:25:47,20,Phạm Ngọc Hân,2,Qualified (Đang tư vấn da),5041850.0,2026-12-23
+3,Tư vấn bộ trị mụn cho da dầu,1450000.0,91.67,opportunity,2026-12-23 10:25:44,19,Lê Hoàng Nam,1,New (Khách mới),1329215.0,2026-12-23
+2,Lead mới của Hà Phan Khánh Duy,0.0,0.0,opportunity,2026-12-23 08:37:38,3,Hà Phan Khánh Duy,1,New (Khách mới),0.0,2026-12-23
+1,Cần tư vấn serum cấp ẩm cho da nhạy cảm,1463000.0,100.0,opportunity,2026-12-23 08:29:07,17,Trần Thảo Vy,4,Won (Chốt đơn),1463000.0,2026-12-23
