@@ -142,14 +142,15 @@ rungbeauty-erp-odoo-bi/
 
 ---
 
-## 7. Vai trò cá nhân (My Role)
+## 7. Phân công công việc — Nhóm 10 (IS336.R13)
 
-> *Ghi chú: Vì đây là đồ án nhóm môn Hoạch định Nguồn lực Doanh nghiệp (IS336), hãy chỉnh sửa các mục bên dưới theo đúng phần bạn trực tiếp phụ trách trước khi đưa link vào CV.*
-
-- **ERP & Business Process**: *[Điền phân hệ Odoo bạn cấu hình và quy trình BPMN 2.0 bạn thiết kế — ví dụ: Kho bãi FEFO, Mua hàng 3-Way Matching, Kế toán]*
-- **Data Integration & BI**: *[Ví dụ: Xây dựng `odoo_connector.py` đồng bộ Odoo XML-RPC, thiết kế Star Schema & 24 công thức DAX trên Power BI, phát triển Streamlit Web BI Dashboard 6 tab]*
-- **ML & Automation**: *[Ví dụ: Cài đặt `ml_engine.py` (gợi ý TF-IDF, dự báo nhập hàng RFQ) / thiết kế prompt & knowledge base cho AI LiveChat Agent]*
-- **Báo cáo & Trình bày**: *[Ví dụ: Xuất bản báo cáo cuối kỳ (có thể đính kèm PDF tại `docs/`)]*
+| STT | Thành viên | Vai trò | Nhiệm vụ phụ trách |
+| :---: | :--- | :--- | :--- |
+| 1 | **Hà Phan Khánh Duy** | Trưởng nhóm / Quản trị Odoo & BI/ML | Quản trị hệ thống Odoo Online, phân quyền RBAC/Audit/Backup (Ch. 4); kết nối XML-RPC, xây dựng Web BI Dashboard, ML Engine & Power BI DAX (Mục 3.7); tổng hợp & kiểm duyệt báo cáo. |
+| 2 | **Đinh Vũ Minh Khôi** | Phụ trách Bán hàng & Website eCommerce | Thiết kế BPMN 2.0 & đặc tả quy trình Bán hàng (Mục 3.4); xây dựng Website `/shop`, `/chinh-sach`, danh mục 18 SKU mỹ phẩm & mã giảm giá `RUNG10`; kiểm thử luồng Quotation → SO → Delivery. |
+| 3 | **Nguyễn Trung Kiên** | Phụ trách Quản lý Kho & FEFO | Thiết kế BPMN 2.0 Nhập kho & Xuất kho FEFO/Scrap (Mục 3.3); cấu hình quản lý Lô & Hạn sử dụng (`stock.lot`), kho `WH/Stock` & kho xả hàng `WH/Xa-Date`; xử lý ngoại lệ hàng cận date/hỏng (Scrap). |
+| 4 | **Đào Trọng Định** | Phụ trách Mua hàng & Kế toán | Thiết kế BPMN 2.0 Mua hàng & Tài chính Kế toán (Mục 3.2 & 3.6); triển khai luồng RFQ → PO → Receipt → đối chiếu 3 chiều (3-Way Matching), hóa đơn AR/AP & báo cáo tài chính P&L. |
+| 5 | **Nguyễn Thành Khang** | Phụ trách CRM, AI LiveChat & Trình bày | Thiết kế BPMN 2.0 CRM & Chatbot (Mục 3.5); xây dựng Knowledge Base & cấu hình AI LiveChat Agent tự động tạo Lead vào CRM; biên soạn Chương 1, 2, 5, Slide thuyết trình & Video demo. |
 
 ---
 
